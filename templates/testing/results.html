@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Результаты тестирования{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg" style="box-shadow: 0 0 20px rgba(118, 83, 242, 0.4);">
+
+            <div class="card-header text-white text-center py-3" 
+                 style="background-color: {% if result.session.test.test_type == 'scale' %}rgba(118, 83, 242, 0.8){% elif result.decision == 'allowed' %}#4BD17D{% elif result.decision == 'warning' %}#FFE569{% else %}#FF2E4E{% endif %};">
+                <h3 class="mb-0">
+                    {% if result.session.test.test_type == 'scale' %}
+                        🧠 Результаты: {{ result.session.test.title }}
+                    {% else %}
+                        Результаты тестирования
+                    {% endif %}
+                </h3>
+            </div>
+            
+            <div class="card-body p-4">
+
+                {% if result.session.test.test_type == 'scale' %}
+                    <div class="alert alert-light border text-center mb-4">
+                        <p class="mb-0">Ниже представлен ваш психологический профиль на основе пройденного теста.</p>
+                    </div>
+
+                    {% if result.scale_results.all %}
+                        <div class="list-group">
+                            {% for scale_res in result.scale_results.all %}
+                            <div class="list-group-item p-3 mb-3 rounded shadow-sm">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="mb-0 fw-bold text-primary">{{ scale_res.scale.name }}</h5>
+                                    <span class="badge fs-6 
+                                        {% if scale_res.interpretation == 'Низкий уровень' %}bg-warning text-dark
+                                        {% elif scale_res.interpretation == 'Высокий уровень' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ scale_res.interpretation }}
+                                    </span>
+                                </div>
+
+                                <div class="progress" style="height: 10px; background-color: #f0f0f0;">
+                                    {% widthratio scale_res.score 100 100 as width %}
+                                    <div class="progress-bar bg-primary" role="progressbar" style="width: {{ width }}%;" aria-valuenow="{{ scale_res.score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between mt-1 text-muted small">
+                                    <span>Балл: {{ scale_res.score }}</span>
+                                    <span>Код: {{ scale_res.scale.code }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted">
+                            Детальные результаты по шкалам не найдены.
+                        </div>
+                    {% endif %}
+
+                {% else %}
+                    
+                    <div class="text-center mb-4 py-3">
+                        {% if result.decision == 'allowed' %}
+                            <h1 class="display-3 mb-2">✅</h1>
+                            <h2 class="mb-0" style="color: #4BD17D;">Тест успешно пройден</h2>
+                        {% elif result.decision == 'warning' %}
+                            <h1 class="display-3 mb-2">⚠️</h1>
+                            <h2 class="mb-0" style="color: #E6B800;">Тест пройден с предупреждением</h2>
+                        {% else %}
+                            <h1 class="display-3 mb-2">❌</h1>
+                            <h2 class="mb-0" style="color: #FF2E4E;">Тест не пройден</h2>
+                        {% endif %}
+                    </div>
+
+                    <div class="card mb-4 bg-light border-0">
+                        <div class="card-body py-3">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <td class="text-muted"><strong>Итоговый балл:</strong></td>
+                                    <td class="text-end">
+                                        <strong style="font-size: 1.2rem; color: {% if result.decision == 'allowed' %}#4BD17D{% elif result.decision == 'warning' %}#E6B800{% else %}#FF2E4E{% endif %};">
+                                            {{ result.total_score }}
+                                        </strong>
+                                    </td>
+                                </tr>
+                                
+                                {% if 'смен' in result.session.test.title|lower %}
+                                <tr>
+                                    <td class="text-muted"><strong>Решение:</strong></td>
+                                    <td class="text-end">{{ result.get_decision_display }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td class="text-muted"><strong>Дата прохождения:</strong></td>
+                                    <td class="text-end">{{ result.calculated_at|date:"d.m.Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                {% endif %}
+
+                <div class="d-grid gap-2 mt-4">
+                    
+                    {% if user.userrole_set.all.0.role.name != 'applicant' %}
+                    <a href="{% url 'emp_dash' %}" class="btn btn-lg py-2" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                        <span style="font-size: 1.05rem;">Главная страница</span>
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'my_results' %}" class="btn" style="background-color: rgba(180, 187, 207, 0.8); color: white;">
+                        📊 Моя история
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

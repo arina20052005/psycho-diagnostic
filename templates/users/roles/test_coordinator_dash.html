@@ -1,0 +1,682 @@
+{% extends 'base.html' %}
+
+{% block title %}Ответственный за тестирование{% endblock %}
+
+{% block content %}
+<style>
+
+    :root {
+        --color-yellow: #FFE569;
+        --color-green: #4BD17D;
+        --color-red: #FF2E4E;
+        --color-blue: #6DACFF;
+        --color-purple: #7653F2;
+        --color-gray: #B4BBCF;
+    }
+
+    .text-primary { color: var(--color-purple) !important; }
+    .text-success { color: var(--color-green) !important; }
+    .text-warning { color: #d4a017 !important; }
+    .text-info { color: var(--color-blue) !important; }
+    .text-danger { color: var(--color-red) !important; }
+    .text-secondary { color: var(--color-gray) !important; }
+    
+    .bg-primary { background-color: var(--color-purple) !important; }
+    .bg-success { background-color: var(--color-green) !important; }
+    .bg-warning { background-color: var(--color-yellow) !important; }
+    .bg-info { background-color: var(--color-blue) !important; }
+    .bg-danger { background-color: var(--color-red) !important; }
+    .bg-secondary { background-color: var(--color-gray) !important; }
+    
+    .btn-primary {
+        background-color: var(--color-purple);
+        border-color: var(--color-purple);
+        color: white;
+    }
+    .btn-primary:hover {
+        background-color: #5a3fd6;
+        border-color: #5a3fd6;
+        color: white;
+    }
+    
+    .btn-outline-primary {
+        color: var(--color-purple);
+        border-color: var(--color-purple);
+    }
+    .btn-outline-primary:hover {
+        background-color: var(--color-purple);
+        color: white;
+    }
+    
+    .btn-secondary {
+        background-color: var(--color-gray);
+        border-color: var(--color-gray);
+        color: white;
+    }
+    .btn-secondary:hover {
+        background-color: #9aa3ba;
+        border-color: #9aa3ba;
+    }
+    
+    .btn-outline-danger {
+        color: var(--color-red);
+        border-color: var(--color-red);
+    }
+    .btn-outline-danger:hover {
+        background-color: var(--color-red);
+        color: white;
+    }
+    
+    .badge.bg-danger { background-color: var(--color-red) !important; }
+    .badge.bg-success { background-color: var(--color-green) !important; }
+    .badge.bg-info { background-color: var(--color-blue) !important; }
+    .badge.bg-secondary { background-color: var(--color-gray) !important; }
+    
+    .card-header.bg-primary {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%) !important;
+    }
+    
+    .table-warning {
+        background-color: rgba(255, 229, 105, 0.2) !important;
+    }
+
+    .scale-tooltip {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+    }
+    
+    .scale-tooltip .tooltip-content {
+        position: fixed;
+        z-index: 99999;
+        visibility: hidden;
+        opacity: 0;
+        width: 280px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+        color: #2d3748;
+        text-align: left;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 10px 40px rgba(118, 83, 242, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(118, 83, 242, 0.2);
+        transition: opacity 0.2s;
+        pointer-events: none;
+    }
+
+    .scale-tooltip .tooltip-content::after {
+        content: "";
+        position: absolute;
+        bottom: -8px;
+        left: 50%;
+        margin-left: -8px;
+        border-width: 8px;
+        border-style: solid;
+        border-color: #ffffff transparent transparent transparent;
+    }
+    
+    .scale-tooltip:hover .tooltip-content,
+    .scale-tooltip.active .tooltip-content {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .scale-tooltip .tooltip-content h6 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--color-purple);
+        margin: 0 0 12px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid rgba(118, 83, 242, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .scale-tooltip .tooltip-content ul {
+        padding-left: 0;
+        list-style: none;
+        margin: 0;
+    }
+
+    .scale-tooltip .tooltip-content li {
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        background-color: rgba(118, 83, 242, 0.04);
+        border-left: 3px solid rgba(118, 83, 242, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .scale-tooltip .tooltip-content li:last-child { margin-bottom: 0; }
+    .scale-tooltip .tooltip-content li strong { color: #4a5568; font-weight: 600; margin-right: 6px; }
+    .scale-tooltip .tooltip-content li .score-value { color: var(--color-purple); font-weight: 700; font-size: 0.9rem; }
+    .scale-tooltip .tooltip-content li .interpretation { color: #718096; font-size: 0.75rem; font-weight: 500; margin-left: auto; padding: 2px 8px; background-color: rgba(118, 83, 242, 0.08); border-radius: 12px; }
+
+    .stat-card {
+        background: linear-gradient(135deg, rgba(118, 83, 242, 0.1) 0%, rgba(118, 83, 242, 0.05) 100%);
+        border-left: 4px solid var(--color-purple);
+    }
+    .stat-card.success {
+        background: linear-gradient(135deg, rgba(75, 209, 125, 0.15) 0%, rgba(75, 209, 125, 0.08) 100%);
+        border-left-color: var(--color-green);
+    }
+    .stat-card.danger {
+        background: linear-gradient(135deg, rgba(255, 46, 78, 0.15) 0%, rgba(255, 46, 78, 0.08) 100%);
+        border-left-color: var(--color-red);
+    }
+
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .filter-badge {
+        background: rgba(255, 229, 105, 0.3);
+        border: 1px dashed #d4a017;
+        color: #333;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="display-6 fw-bold" style="color: var(--color-purple);">📋 Панель ответственного за тестирование</h2>
+            <p class="text-muted fs-5">Оффлайн-контур | {{ today|date:"d.m.Y" }}</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 h-100 stat-card">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <div>
+                        <h6 class="card-subtitle text-muted mb-1">Статистика</h6>
+                        <h3 class="card-title mb-0 fw-bold" style="color: var(--color-green);">{{ completed_sessions }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 h-100 stat-card success">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="bi bi-person-check-fill" style="font-size: 2.5rem; color: var(--color-green);"></i>
+                    </div>
+                    <div>
+                        <h6 class="card-subtitle text-muted mb-1">Допущено</h6>
+                        <h3 class="card-title mb-0 fw-bold" style="color: var(--color-green);">{{ counts.allowed|default:0 }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 h-100 stat-card danger">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="bi bi-person-x-fill" style="font-size: 2.5rem; color: var(--color-red);"></i>
+                    </div>
+                    <div>
+                        <h6 class="card-subtitle text-muted mb-1">Не допущено</h6>
+                        <h3 class="card-title mb-0 fw-bold" style="color: var(--color-red);">{{ counts.denied|default:0 }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%); color: white;">
+            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Сессии тестирования за сегодня</h5>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                {% if shift_filter_active %}
+                <span class="filter-badge">
+                    <i class="bi bi-filter-circle me-1"></i>
+                    Только тесты со сменами (СМ-*)
+                    <a href="?clear_shift_filter=1" class="ms-2 text-decoration-none" style="color: inherit; font-weight: 600;">✕</a>
+                </span>
+                {% endif %}
+
+                <div class="input-group input-group-sm" style="min-width: 220px; max-width: 280px;">
+                    <span class="input-group-text bg-white border-0"><i class="bi bi-search" style="color: var(--color-gray);"></i></span>
+                    <input type="text" class="form-control form-control-sm border-0" id="employeeSearch" placeholder="🔍 ФИО или email...">
+                </div>
+
+                <div class="d-flex gap-1">
+                    <a href="{% url 'schedule_list' %}" class="btn btn-light btn-sm d-flex align-items-center gap-1" title="Управление расписанием">
+                        <i class="bi bi-calendar-week" style="color: var(--color-purple);"></i> <span class="d-none d-sm-inline">Расписание</span>
+                        {% if overdue_count %}
+                        <span class="badge rounded-pill bg-danger" style="font-size: 0.65rem;">{{ overdue_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <button class="btn btn-light btn-sm" onclick="refreshTable()" title="Обновить">
+                        <i class="bi bi-arrow-clockwise" style="color: var(--color-purple);"></i>
+                    </button>
+                    <a href="{% url 'generate_shift_report' %}" class="btn btn-light btn-sm" title="Отчет за смену">
+                        <i class="bi bi-file-earmark-text" style="color: var(--color-purple);"></i>
+                    </a>
+                    <button class="btn btn-light btn-sm" onclick="exportSessionLog()" title="Экспорт в CSV">
+                        <i class="bi bi-download" style="color: var(--color-purple);"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if sessions %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Время</th>
+                            <th>Сотрудник</th>
+                            <th>Тест</th>
+                            <th>Результат</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionsTable">
+                        {% for session in sessions %}
+                        <tr data-session-id="{{ session.id }}" data-employee-name="{{ session.user.get_full_name|default:session.user.username|lower }}">
+                            <td class="ps-4 fw-medium">{{ session.started_at|date:"H:i" }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle" style="background-color: rgba(118, 83, 242, 0.15); color: var(--color-purple);">
+                                        {{ session.user.get_full_name|default:session.user.username|slice:":1"|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ session.user.get_full_name|default:session.user.username }}</strong>
+                                        <br><small class="text-muted">{{ session.user.email|truncatechars:30 }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-file-earmark-text me-1"></i>
+                                    {{ session.test.title|truncatewords:3 }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if session.status == 'completed' %}
+                                    {% if session.test.test_type == 'scale' %}
+                                        <div class="scale-tooltip" onmouseenter="showTooltip(this)" onmouseleave="hideTooltip(this)">
+                                            <span class="badge" style="background-color: rgba(109, 172, 255, 0.8); color: white; cursor: pointer;">
+                                                <i class="bi bi-bar-chart-fill me-1"></i>Шкалы
+                                            </span>
+                                            <div class="tooltip-content">
+                                                <h6><i class="bi bi-bar-chart-fill"></i> Результаты по шкалам</h6>
+                                                <ul class="list-unstyled mb-0">
+                                                    {% for sr in session.testresult.scale_results.all %}
+                                                        <li>
+                                                            <div class="d-flex flex-column w-100">
+                                                                <div class="d-flex justify-content-between">
+                                                                    <strong>{{ sr.scale.name }}:</strong>
+                                                                    <span class="score-value">{{ sr.score }}</span>
+                                                                </div>
+                                                                {% if sr.interpretation %}
+                                                                    <span class="interpretation text-end">{{ sr.interpretation }}</span>
+                                                                {% endif %}
+                                                            </div>
+                                                        </li>
+                                                    {% empty %}
+                                                        <li class="text-warning text-center p-2">Нет данных</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        {% with result=session.testresult %}
+                                        <div class="scale-tooltip" onmouseenter="showTooltip(this)" onmouseleave="hideTooltip(this)">
+                                            {% if result.decision == 'allowed' %}
+                                                <span class="badge" style="background-color: rgba(75, 209, 125, 0.8); cursor: pointer;">
+                                                    <i class="bi bi-check-circle me-1"></i>✓ Пройден
+                                                </span>
+                                            {% elif result.decision == 'warning' %}
+                                                <span class="badge" style="background-color: rgba(255, 229, 105, 0.8); color: #333; cursor: pointer;">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>Предупреждение
+                                                </span>
+                                            {% else %}
+                                                <span class="badge" style="background-color: rgba(255, 46, 78, 0.8); cursor: pointer;">
+                                                    <i class="bi bi-x-circle me-1"></i>✗ Не пройден
+                                                </span>
+                                            {% endif %}
+                                            <div class="tooltip-content">
+                                                <h6><i class="bi bi-graph-up"></i> Результат тестирования</h6>
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <span class="text-muted">Набрано баллов:</span>
+                                                    <span class="fw-bold" style="color: var(--color-purple);">{{ result.total_score }}/100</span>
+                                                </div>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar" role="progressbar" 
+                                                         style="width: {{ result.total_score }}%; background-color: var(--color-purple);"
+                                                         aria-valuenow="{{ result.total_score }}" aria-valuemin="0" aria-valuemax="100">
+                                                    </div>
+                                                </div>
+                                                <small class="text-muted d-block mt-2">
+                                                    <i class="bi bi-info-circle me-1"></i>
+                                                    Порог допуска: 85 баллов
+                                                </small>
+                                            </div>
+                                        </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: var(--color-gray);"></i>
+                    <p class="text-muted mt-3 fs-5">
+                        {% if shift_filter_active %}
+                            Нет сессий по тестам со сменами (СМ-*) за сегодня
+                        {% else %}
+                            Сессии за сегодня отсутствуют
+                        {% endif %}
+                    </p>
+                    <button class="btn btn-outline-primary" onclick="refreshTable()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Обновить данные
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header d-flex justify-content-between align-items-center" 
+                     style="background: linear-gradient(135deg, var(--color-blue) 0%, #5a9fd6 100%); color: white;">
+                    <h6 class="mb-0"><i class="bi bi-pc-display me-2"></i>Терминалы тестирования</h6>
+                    <span class="badge bg-light text-dark" id="terminalsStatus">
+                        <i class="bi bi-circle-fill text-success me-1"></i>Обновление...
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush" id="terminalsList">
+                        <div class="text-center py-3 text-muted">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Загрузка списка терминалов...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--color-gray) 0%, #9aa3ba 100%); color: white;">
+                    <h6 class="mb-0"><i class="bi bi-sticky me-2"></i>Заметки смены</h6>
+                </div>
+                <div class="card-body">
+                    <textarea class="form-control mb-3" id="shiftNotes" rows="6" placeholder="Введите заметки о ходе тестирования, замечания, особые случаи..."></textarea>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" onclick="saveNotes()">
+                            <i class="bi bi-save me-2"></i>Сохранить
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="clearNotes()">
+                            <i class="bi bi-trash me-2"></i>Очистить
+                        </button>
+                    </div>
+                    <small class="text-muted d-block mt-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Заметки сохраняются локально в браузере и доступны только на этом устройстве
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+
+function showTooltip(element) {
+    const content = element.querySelector('.tooltip-content');
+    const rect = element.getBoundingClientRect();
+    const tooltipHeight = 200;
+    
+    let top = rect.top - tooltipHeight - 10;
+    if (top < 0) { top = rect.bottom + 10; }
+    
+    let left = rect.left + (rect.width / 2) - 140;
+    if (left + 280 > window.innerWidth) { left = window.innerWidth - 300; }
+    if (left < 0) { left = 10; }
+
+    content.style.top = top + 'px';
+    content.style.left = left + 'px';
+    element.classList.add('active');
+}
+
+function hideTooltip(element) {
+    element.classList.remove('active');
+}
+
+document.getElementById('employeeSearch')?.addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#sessionsTable tr');
+    
+    rows.forEach(row => {
+        const employeeName = row.dataset.employeeName || '';
+        row.style.display = employeeName.includes(filter) ? '' : 'none';
+    });
+});
+
+function exportSessionLog() {
+    const rows = document.querySelectorAll('#sessionsTable tr');
+    let csv = 'Время;Сотрудник;Email;Тест;Результат;\n';
+    
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length < 4) return;
+        
+        const time = cells[0].textContent.trim();
+        const employee = cells[1].querySelector('strong')?.textContent.trim() || 'Не указано';
+        const email = cells[1].querySelector('small')?.textContent.trim() || '';
+        const test = cells[2].textContent.trim();
+        const result = cells[3].textContent.trim();
+        
+        csv += `"${time}";"${employee}";"${email}";"${test}";"${result}";\n`;
+    });
+    
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `session_log_{{ today|date:"Y-m-d" }}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+function refreshTable() {
+    location.reload();
+}
+
+function saveNotes() {
+    const notes = document.getElementById('shiftNotes').value;
+    localStorage.setItem('shift_notes_{{ today|date:"Y-m-d" }}', notes);
+    alert('✅ Заметки сохранены');
+}
+
+function clearNotes() {
+    if (confirm('Очистить заметки?')) {
+        document.getElementById('shiftNotes').value = '';
+        localStorage.removeItem('shift_notes_{{ today|date:"Y-m-d" }}');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const savedNotes = localStorage.getItem('shift_notes_{{ today|date:"Y-m-d" }}');
+    if (savedNotes) {
+        document.getElementById('shiftNotes').value = savedNotes;
+    }
+
+    if (document.getElementById('terminalsList')) {
+        startTerminalsPolling();
+    }
+});
+
+(function() {
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    let terminalId = localStorage.getItem('terminal_id');
+    if (!terminalId) {
+        terminalId = 'term_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('terminal_id', terminalId);
+    }
+
+    function sendHeartbeat() {
+        const terminalName = document.querySelector('meta[name="terminal-name"]')?.content || '';
+        const userId = document.querySelector('meta[name="user-id"]')?.content || '';
+        
+        fetch('{% url "terminal_heartbeat" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken') || '',
+                'X-Terminal-ID': terminalId,
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                'terminal_id': terminalId,
+                'terminal_name': terminalName,
+                'user_id': userId,
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) console.log('♥ Heartbeat:', data.terminal_name);
+        })
+        .catch(error => console.log('⏳ Heartbeat: сервер недоступен (оффлайн-режим)'));
+    }
+
+    sendHeartbeat();
+    setInterval(sendHeartbeat, 30000);
+})();
+
+const TERMINALS_API_URL = '{% url "terminals_list_api" %}';
+
+async function fetchTerminals() {
+    try {
+        const response = await fetch(TERMINALS_API_URL, {
+            credentials: 'same-origin'  
+        });
+        if (!response.ok) {
+            console.error('❌ API error:', response.status, response.statusText);
+            throw new Error('HTTP ' + response.status);
+        }
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching terminals:', error);
+        return [];
+    }
+}
+
+function renderTerminals(terminals) {
+    const container = document.getElementById('terminalsList');
+    const statusBadge = document.getElementById('terminalsStatus');
+    
+    if (!container) return;
+    
+    if (terminals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-3 text-muted">
+                <i class="bi bi-info-circle me-2"></i>Нет активных терминалов
+            </div>
+        `;
+        if (statusBadge) {
+            statusBadge.innerHTML = '<i class="bi bi-circle-fill text-secondary me-1"></i>Нет данных';
+        }
+        return;
+    }
+    
+    let html = '';
+    let activeCount = 0;
+    
+    terminals.forEach(term => {
+        
+        const isActive = term.is_recently_active || (term.last_heartbeat && new Date().getTime() - new Date(term.last_heartbeat).getTime() < 120000);
+        const statusColor = isActive ? 'rgba(75, 209, 125, 0.8)' : 'rgba(255, 46, 78, 0.8)';
+        const statusIcon = isActive ? '🟢' : '🔴';
+        const statusText = isActive ? 'Активен' : 'Оффлайн';
+        const userText = term.user_name ? `<small class="d-block text-muted">Пользователь: ${term.user_name}</small>` : '';
+        
+        html += `
+            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-pc-display me-3 fs-4" style="color: var(--color-blue);"></i>
+                    <div>
+                        <strong>${term.terminal_name || term.terminal_id}</strong>
+                        ${userText}
+                        <small class="d-block text-muted">Последний сигнал: ${term.last_heartbeat}</small>
+                    </div>
+                </div>
+                <span class="badge" style="background-color: ${statusColor};">
+                    ${statusIcon} ${statusText}
+                </span>
+            </div>
+        `;
+        
+        if (isActive) activeCount++;
+    });
+    
+    container.innerHTML = html;
+    
+    if (statusBadge) {
+        statusBadge.innerHTML = `
+            <i class="bi bi-circle-fill ${activeCount > 0 ? 'text-success' : 'text-danger'} me-1"></i>
+            ${activeCount}/${terminals.length} активны
+        `;
+    }
+}
+
+function startTerminalsPolling() {
+    async function update() {
+        console.log('🔄 Обновление списка терминалов...');
+        const terminals = await fetchTerminals();
+        console.log('📦 Получено терминалов:', terminals.length);
+        renderTerminals(terminals);
+    }
+    
+    update(); 
+    setInterval(update, 15000); 
+}
+</script>
+{% endblock %}
+{% endblock %}

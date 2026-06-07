@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Детали соискателя - {{ applicant.get_full_name|default:applicant.username }}{% endblock %}
+
+{% block content %}
+<style>
+    
+    .answer-option {
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .answer-option.selected {
+        background-color: rgba(118, 83, 242, 0.08);
+        border: 2px solid rgba(118, 83, 242, 0.3);
+    }
+    
+    .answer-option.not-selected {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+    
+    .answer-text {
+        flex: 1;
+        min-width: 200px;
+        font-size: 0.95rem;
+    }
+    
+    .answer-badges {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .badge-compact {
+        padding: 0.25rem 0.6rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 0.35rem;
+        white-space: nowrap;
+    }
+    
+    .badge-correct {
+        background-color: rgba(75, 209, 125, 0.15);
+        color: #2d8a4e;
+        border: 1px solid rgba(75, 209, 125, 0.3);
+    }
+    
+    .badge-incorrect {
+        background-color: rgba(255, 46, 78, 0.15);
+        color: #c83246;
+        border: 1px solid rgba(255, 46, 78, 0.3);
+    }
+    
+    .badge-selected {
+        background-color: rgba(118, 83, 242, 0.15);
+        color: #5a4fcf;
+        border: 1px solid rgba(118, 83, 242, 0.3);
+    }
+    
+    .badge-score {
+        background-color: rgba(109, 172, 255, 0.15);
+        color: #4a7fb8;
+        border: 1px solid rgba(109, 172, 255, 0.3);
+    }
+    
+    .question-card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .question-header {
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <a href="{% url 'hr_dash' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    <h2 class="mb-4">📋 Детали соискателя</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">ℹ️ Информация о соискателе</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>ФИО:</strong> {{ applicant.get_full_name|default:"Не указано" }}</p>
+                    <p><strong>Email:</strong> {{ applicant.email }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Дата регистрации:</strong> {{ applicant.date_joined|date:"d.m.Y H:i" }}</p>
+                    <p><strong>Всего тестов пройдено:</strong> {{ results_with_answers|length }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for item in results_with_answers %}
+    
+    <div class="card question-card">
+
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
+            <h5 class="mb-0">{{ item.result.session.test.title }}</h5>
+            
+            <div class="mt-2 mt-md-0 d-flex align-items-center gap-2">
+                
+                {# --- ЛОГИКА ДЛЯ ШКАЛЬНЫХ ТЕСТОВ --- #}
+                {% if item.result.session.test.test_type == 'scale' %}
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for sr in item.scale_results %}
+                            <span class="badge bg-secondary d-flex align-items-center px-2 py-1" style="font-size: 0.85rem;">
+                                <span class="opacity-75 me-1">{{ sr.scale.name }}:</span>
+                                <strong class="me-1">{{ sr.score }}</strong>
+                                {% if sr.interpretation %}
+                                    <span class="badge bg-light text-dark fw-normal" style="font-size: 0.7rem;">{{ sr.interpretation }}</span>
+                                {% endif %}
+                            </span>
+                        {% empty %}
+                            <span class="badge bg-warning text-dark">Нет данных по шкалам</span>
+                        {% endfor %}
+                    </div>
+
+                {# --- ЛОГИКА ДЛЯ ВЗВЕШЕННЫХ ТЕСТОВ (Старая) --- #}
+                {% else %}
+                    <span class="badge {% if item.result.decision == 'allowed' %}bg-success{% elif item.result.decision == 'warning' %}bg-warning{% else %}bg-danger{% endif %}">
+                        {% if item.result.decision == 'allowed' %}Допущен
+                        {% elif item.result.decision == 'warning' %}С предупреждением
+                        {% else %}Не допущен{% endif %}
+                    </span>
+                    <span class="badge bg-primary">{{ item.result.total_score }} баллов</span>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <div class="card-body">
+            <p class="text-muted mb-3">
+                <small>Дата прохождения: {{ item.result.calculated_at|date:"d.m.Y H:i" }}</small>
+            </p>
+            
+            <h6>📝 Ответы на вопросы:</h6>
+            
+            {% for answer_data in item.answers %}
+            <div class="question-item mb-4">
+                <div class="question-header">
+                    <strong>Вопрос {{ forloop.counter }}:</strong> 
+                    <span class="text-muted">{{ answer_data.session_answer.question.text }}</span>
+                    {% if answer_data.session_answer.response_time_ms > 0 %}
+                    <span class="badge badge-compact badge-score ms-2">
+                        <i class="bi bi-clock"></i> {{ answer_data.session_answer.response_time_ms }} мс
+                    </span>
+                    {% endif %}
+                </div>
+                
+                {% if answer_data.session_answer.question.question_type != 'reaction' %}
+                <div class="answers-list">
+                    {% for option in answer_data.all_options %}
+                    <div class="answer-option {% if option == answer_data.session_answer.selected_answer %}selected{% else %}not-selected{% endif %}">
+                        <div class="answer-text">
+                            {% if option == answer_data.session_answer.selected_answer %}
+                                <i class="bi bi-check-circle-fill text-primary me-2"></i>
+                            {% else %}
+                                <i class="bi bi-circle me-2 text-muted"></i>
+                            {% endif %}
+                            {{ option.text }}
+                        </div>
+                        
+                        <div class="answer-badges">
+                            
+                            {% if item.result.session.test.test_type == 'scale' %}
+                                {# Для шкальных тестов показываем привязанные шкалы и их вес #}
+                                {% for weight in option.scale_weights.all %}
+                                    <span class="badge-compact badge-score">
+                                        {{ weight.scale.name }}: {% if weight.weight > 0 %}+{% endif %}{{ weight.weight }}
+                                    </span>
+                                {% empty %}
+                                    <span class="badge-compact badge-incorrect">Без шкалы</span>
+                                {% endfor %}
+                            {% else %}
+                                {# Для взвешенных тестов оставляем старый вид #}
+                                {% if option.is_correct %}
+                                    <span class="badge-compact badge-correct">✓ Правильный</span>
+                                {% else %}
+                                    <span class="badge-compact badge-incorrect">✗ Неправильный</span>
+                                {% endif %}
+                                <span class="badge-compact badge-score">{{ option.score }} балл.</span>
+                            {% endif %}
+
+                            {% if option == answer_data.session_answer.selected_answer %}
+                                <span class="badge-compact badge-selected">Выбрано</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-info py-2">
+                    <i class="bi bi-clock"></i> Время реакции: <strong>{{ answer_data.session_answer.response_time_ms }} мс</strong>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Соискатель еще не проходил тесты
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

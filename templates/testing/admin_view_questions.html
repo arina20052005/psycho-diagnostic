@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Вопросы теста - {{ test.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'admin_dash' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="bi bi-arrow-left"></i> На главную
+            </a>
+            <h2 class="display-6">📝 Вопросы теста</h2>
+            <p class="text-muted">{{ test.title }}</p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Название:</strong> {{ test.title }}</p>
+                    <p class="mb-1"><strong>Описание:</strong> {{ test.description|default:"Не указано" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Всего вопросов:</strong> {{ questions.count }}</p>
+                    <p class="mb-1"><strong>Лимит времени:</strong> {% if test.time_limit %}{{ test.time_limit }} сек{% else %}Без ограничений{% endif %}</p>
+                    <p class="mb-1">
+                        <strong>Статус:</strong> 
+                        {% if test.status == 'draft' %}
+                            <span class="badge bg-warning text-dark">В рассмотрении</span>
+                        {% elif test.status == 'active' %}
+                            <span class="badge bg-success">Активен</span>
+                        {% else %}
+                            <span class="badge bg-danger">Отклонён</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+            <h5 class="mb-0">📋 Вопросы теста ({{ questions.count }})</h5>
+        </div>
+        <div class="card-body">
+            {% if questions %}
+                {% for question in questions %}
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                        <h6 class="mb-0">Вопрос {{ forloop.counter }}: {{ question.text|truncatewords:10 }}</h6>
+                        <div>
+                            
+                            <span class="badge me-2" style="background-color: rgba(118, 83, 242, 0.8);">
+                                {% if question.category == 'psychology' %}🧠 Психология
+                                {% elif question.category == 'decision' %}🤔 Ситуации
+                                {% elif question.category == 'reaction' %}⚡ Реакция
+                                {% else %}—{% endif %}
+                            </span>
+                            
+                            <span class="badge bg-secondary">
+                                {% if question.question_type == 'single' %}Один вариант
+                                {% elif question.question_type == 'multiple' %}Несколько вариантов
+                                {% else %}На реакцию{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3"><strong>Текст вопроса:</strong><br>{{ question.text }}</p>
+                        
+                        {% if question.question_type != 'reaction' %}
+                        <div class="mb-3">
+                            <strong>Варианты ответов:</strong>
+                            <ul class="list-group mt-2">
+                                {% for answer in question.answers.all %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        {% if answer.is_correct %}
+                                            <span class="badge bg-success me-2">✓ Правильный</span>
+                                        {% endif %}
+                                        {{ answer.text }}
+                                    </div>
+                                    <span class="badge bg-info text-dark">{{ answer.score }} балл(а)</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Тест на реакцию — варианты ответов не требуются
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted">В этом тесте пока нет вопросов</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

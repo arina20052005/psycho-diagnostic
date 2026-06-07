@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление шкалами{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'main_psychologist_dash' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="bi bi-arrow-left"></i> На главную
+            </a>
+            <h2 class="display-6">📊 Управление психологическими шкалами</h2>
+            <p class="text-muted">Настройка шкал для шкального тестирования (MBTI, Big Five и т.д.)</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0">📋 Шкалы ({{ scales.count }})</h5>
+        <a href="{% url 'add_scale' %}" class="btn" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+            <i class="bi bi-plus-circle"></i> Добавить шкалу
+        </a>
+    </div>
+
+    {% if scales %}
+        <div class="row">
+            {% for scale in scales %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                        <h6 class="mb-0">{{ scale.name }}</h6>
+                        <span class="badge bg-light text-dark">{{ scale.code }}</span>
+                    </div>
+                    <div class="card-body">
+                        {% if scale.description %}
+                        <p class="text-muted mb-3">{{ scale.description }}</p>
+                        {% endif %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">Нижний порог:</small>
+                                <div class="fw-bold">{{ scale.low_threshold }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Верхний порог:</small>
+                                <div class="fw-bold">{{ scale.high_threshold }}</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'edit_scale' scale.id %}" class="btn btn-sm" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                                <i class="bi bi-pencil"></i> Редактировать
+                            </a>
+                            <form method="post" action="{% url 'delete_scale' scale.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить эту шкалу? Это может повлиять на существующие тесты.')">
+                                    <i class="bi bi-trash"></i> Удалить
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-bar-chart" style="font-size: 4rem; color: #ccc;"></i>
+            <p class="text-muted mt-3">Шкалы пока не созданы</p>
+            <a href="{% url 'add_scale' %}" class="btn" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                <i class="bi bi-plus-circle"></i> Создать первую шкалу
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

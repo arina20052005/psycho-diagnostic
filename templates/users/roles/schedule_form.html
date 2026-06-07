@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if mode == 'add' %}Добавление{% else %}Редактирование{% endif %} смены{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="bi bi-calendar-plus me-2"></i>
+                    {% if mode == 'add' %}Добавление смены{% else %}Редактирование смены{% endif %}
+                </h2>
+                <a href="{% url 'schedule_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Назад к расписанию
+                </a>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Информация о смене
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% if mode == 'add' %}{% url 'schedule_add' %}{% endif %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="employee" class="form-label fw-bold">
+                                <i class="bi bi-person me-1"></i>Сотрудник <span class="text-danger">*</span>
+                            </label>
+                            <select name="employee" id="employee" class="form-select form-select-lg" required>
+                                <option value="">Выберите сотрудника...</option>
+                                {% for emp in employees %}
+                                <option value="{{ emp.id }}" 
+                                        {% if selected_employee == emp.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ emp.get_full_name|default:emp.username }} ({{ emp.email }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Выберите сотрудника из списка</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="test" class="form-label fw-bold">
+                                <i class="bi bi-file-earmark-text me-1"></i>Тест <span class="text-danger">*</span>
+                            </label>
+                            <select name="test" id="test" class="form-select form-select-lg" required>
+                                <option value="">Выберите тест...</option>
+                                {% for test in tests %}
+                                <option value="{{ test.id }}" 
+                                        {% if selected_test == test.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ test.title }}
+                                    {% if test.test_type == 'scale' %}(Шкальный){% else %}(Взвешенный){% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Выберите активный тест для прохождения</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="scheduled_date" class="form-label fw-bold">
+                                    <i class="bi bi-calendar me-1"></i>Дата <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" 
+                                       name="scheduled_date" 
+                                       id="scheduled_date" 
+                                       class="form-control form-control-lg" 
+                                       value="{{ scheduled_date|default:today|date:'Y-m-d' }}" 
+                                       required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="scheduled_time" class="form-label fw-bold">
+                                    <i class="bi bi-clock me-1"></i>Время начала <span class="text-danger">*</span>
+                                </label>
+                                <input type="time" 
+                                       name="scheduled_time" 
+                                       id="scheduled_time" 
+                                       class="form-control form-control-lg" 
+                                       value="{{ scheduled_time|default:'09:00' }}" 
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notes" class="form-label fw-bold">
+                                <i class="bi bi-sticky me-1"></i>Заметки
+                            </label>
+                            <textarea name="notes" 
+                                      id="notes" 
+                                      class="form-control" 
+                                      rows="3" 
+                                      placeholder="Дополнительная информация о смене...">{{ notes }}</textarea>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Важно:</strong> Тестирование будет считаться просроченным, 
+                            если сотрудник не начнёт его в течение <strong>1 часа</strong> после запланированного времени.
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{% url 'schedule_list' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle me-2"></i>Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>
+                                {% if mode == 'add' %}Добавить смену{% else %}Сохранить изменения{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-lightbulb me-2 text-warning"></i>Рекомендации
+                    </h6>
+                    <ul class="mb-0">
+                        <li>Планируйте смены с запасом времени между ними</li>
+                        <li>Учитывайте график работы сотрудника</li>
+                        <li>Проверяйте, не назначен ли уже тест этому сотруднику на это время</li>
+                        <li>Сотрудник получит уведомление о назначенной смене</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('scheduled_date');
+    const today = new Date().toISOString().split('T')[0];
+    
+    if (!dateInput.value) {
+        dateInput.value = today;
+    }
+    dateInput.min = today;
+});
+</script>
+{% endblock %}

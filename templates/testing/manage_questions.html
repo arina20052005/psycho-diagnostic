@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Вопросы теста - {{ test.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'main_psychologist_dash' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="bi bi-arrow-left"></i> На главную
+            </a>
+            <h2 class="display-6">📝 Вопросы теста</h2>
+            <p class="text-muted">{{ test.title }}</p>
+
+            {% if test.test_type == 'scale' %}
+            <div class="alert alert-info" style="background-color: rgba(109, 172, 255, 0.2); border-left: 4px solid rgba(109, 172, 255, 0.8);">
+                <h5><i class="bi bi-info-circle"></i> Шкальное тестирование</h5>
+                <p class="mb-2">Вопросы в этом тесте привязаны к психологическим шкалам. Каждый вариант ответа влияет на одну или несколько шкал.</p>
+                <small>Для создания вопросов используйте кнопку "Добавить вопрос" ниже.</small>
+            </div>
+            {% else %}
+            <div class="alert alert-success" style="background-color: rgba(75, 209, 125, 0.2); border-left: 4px solid rgba(75, 209, 125, 0.8);">
+                <h5><i class="bi bi-info-circle"></i> Взвешенная оценка</h5>
+                <p class="mb-2">Вопросы с фиксированными баллами. Система автоматически рассчитает итоговый балл с учетом весов категорий.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0">📋 Вопросы ({{ questions.count }})</h5>
+        <a href="{% url 'add_question' test.id %}" class="btn" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+            <i class="bi bi-plus-circle"></i> Добавить вопрос
+        </a>
+    </div>
+
+    {% if questions %}
+        {% for question in questions %}
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                <h6 class="mb-0">Вопрос {{ forloop.counter }}: {{ question.text|truncatewords:10 }}</h6>
+                <div>
+                    
+                    <span class="badge bg-secondary me-2">
+                        {% if question.question_type == 'single' %}Один вариант
+                        {% elif question.question_type == 'multiple' %}Несколько вариантов
+                        {% else %}На реакцию{% endif %}
+                    </span>
+                    
+                    <span class="badge" style="background-color: rgba(118, 83, 242, 0.8);">
+                        {% if question.category == 'psychology' %}🧠 Психология
+                        {% elif question.category == 'decision' %}🤔 Решения
+                        {% elif question.category == 'reaction' %}⚡ Реакция
+                        {% else %}—{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="mb-3"><strong>Текст вопроса:</strong><br>{{ question.text }}</p>
+
+                {% if question.question_type != 'reaction' %}
+                <div class="mb-3">
+                    <strong>Варианты ответов:</strong>
+                    <ul class="list-group mt-2">
+                        {% for answer in question.answers.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                {% if answer.is_correct %}
+                                    <span class="badge bg-success me-2">✓ Правильный</span>
+                                {% endif %}
+                                {{ answer.text }}
+
+                                {% if test.test_type == 'scale' %}
+                                    {% if answer.scale_weights.all %}
+                                    <div class="mt-1">
+                                        <small class="text-muted">Шкалы: 
+                                        {% for weight in answer.scale_weights.all %}
+                                            {{ weight.scale.name }} ({{ weight.weight }}){% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                        </small>
+                                    </div>
+                                    {% else %}
+                                    <div class="mt-1">
+                                        <small class="text-warning"><i class="bi bi-exclamation-triangle"></i> Не привязан к шкалам!</small>
+                                    </div>
+                                    {% endif %}
+                                {% else %}
+                                    
+                                    <span class="badge bg-info text-dark">{{ answer.score }} балл(а)</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Тест на реакцию — варианты ответов не требуются
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'edit_question' question.id %}" class="btn btn-sm" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                        <i class="bi bi-pencil"></i> Редактировать
+                    </a>
+                    <form method="post" action="{% url 'delete_question' question.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить этот вопрос?')">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">В этом тесте пока нет вопросов</p>
+            <a href="{% url 'add_question' test.id %}" class="btn" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                <i class="bi bi-plus-circle"></i> Добавить первый вопрос
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

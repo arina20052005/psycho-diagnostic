@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Предупреждение - {{ test.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">  
+        <div class="card shadow-lg" style="box-shadow: 0 0 20px rgba(210, 242, 83, 0.4);">
+            <div class="card-header text-dark text-center py-2" style="background-color: #FFE569;">
+                <h3 class="mb-0">Важная информация!</h3>  
+            </div>
+            <div class="card-body p-4">  
+                <div class="alert alert-light py-3 mb-3">
+                    <h4 class="text-center mb-3">Тест: {{ test.title }}</h4>  
+                    
+                    <div class="text-center mb-3">
+                        <p class="mb-1" style="font-size: 1.05rem;">
+                            {% if test.time_limit %}
+                                ⏱️ Время: <strong>{{ test.time_limit }} сек</strong>
+                            {% else %}
+                                ⏱️ Время: <strong>без ограничений</strong>
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <hr class="my-3">
+                    
+                    <h5 class="text-danger text-center mb-3">ЗАПРЕЩЕНО:</h5>
+                    <ul class="list-unstyled mb-3" style="font-size: 0.95rem;">
+                        <li class="mb-2 py-1">
+                            <span class="text-danger">✖</span> 
+                            <span class="ms-2">Переключаться на другие вкладки и окна</span>
+                        </li>
+                        <li class="mb-2 py-1">
+                            <span class="text-danger">✖</span> 
+                            <span class="ms-2">Открывать другие программы во время теста</span>
+                        </li>
+                        <li class="mb-2 py-1">
+                            <span class="text-danger">✖</span> 
+                            <span class="ms-2">Использовать копирование/вставку текста</span>
+                        </li>
+                        <li class="mb-2 py-1">
+                            <span class="text-danger">✖</span> 
+                            <span class="ms-2">Использовать горячие клавиши (F12, Ctrl+Shift+I и др.)</span>
+                        </li>
+                    </ul>
+                    
+                    <hr class="my-3">
+                    
+                    <div class="alert alert-danger text-center py-2 mb-3">
+                        <p class="mb-0" style="font-size: 0.95rem;"><strong>После нарушения тест завершится автоматически. </strong></p>
+                        <p class="mb-0" style="font-size: 0.95rem;"><strong>Все нарушения фиксируются в системе!</strong></p>
+		    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'take_test' test.id %}" class="btn btn-success btn-lg py-2" style= "background-color: #7653f2;">
+                        <span style="font-size: 1.05rem;">✓ Я понял(а) и готов(а) начать тестирование</span>
+                    </a>
+                    {% if user.userrole_set.all.0.role.name != 'applicant' %}
+                        <a href="{% url 'emp_dash' %}" class="btn btn-secondary" style="background-color:#B4BBCF">
+                            ← Вернуться на главную
+                    {% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

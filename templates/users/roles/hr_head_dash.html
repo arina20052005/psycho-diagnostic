@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель начальника HR отдела{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="display-6">📊 Панель начальника HR отдела</h2>
+            <p class="text-muted">Мониторинг тестирований и активности сотрудников HR</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Всего тестируемых соискателей</h6>
+                            <h2 class="mb-0">{{ total_applicants }}</h2>
+                        </div>
+                        <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Тестирований (30 дней)</h6>
+                            <h2 class="mb-0">{{ total_results }}</h2>
+                        </div>
+                        <i class="bi bi-clipboard-check" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Средний балл</h6>
+                            <h2 class="mb-0">{{ avg_score }}</h2>
+                        </div>
+                        <i class="bi bi-graph-up" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4 g-3">
+        
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-header" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                    <h5 class="mb-0">📈 Распределение решений</h5>
+                </div>
+                <div class="card-body d-flex align-items-center" style="padding: 1.5rem 1rem;">
+                    <div class="row text-center w-100">
+                        <div class="col-4">
+                            <div style="font-size: 2.5rem; font-weight: 700; color: rgba(75, 209, 125, 0.8); line-height: 1;">
+                                {{ allowed_count }}
+                            </div>
+                            <p class="text-muted mb-0 mt-2" style="font-size: 0.9rem;">
+                                Успешно<br>
+                                <span class="small">({{ allowed_percent }}%)</span>
+                            </p>
+                        </div>
+                        <div class="col-4 border-start border-end">
+                            <div style="font-size: 2.5rem; font-weight: 700; color: rgba(255, 229, 105, 0.8); line-height: 1;">
+                                {{ warning_count }}
+                            </div>
+                            <p class="text-muted mb-0 mt-2" style="font-size: 0.9rem;">
+                                Предупреждение<br>
+                                <span class="small">({{ warning_percent }}%)</span>
+                            </p>
+                        </div>
+                        <div class="col-4">
+                            <div style="font-size: 2.5rem; font-weight: 700; color: rgba(255, 46, 78, 0.8); line-height: 1;">
+                                {{ denied_count }}
+                            </div>
+                            <p class="text-muted mb-0 mt-2" style="font-size: 0.9rem;">
+                                Провально<br>
+                                <span class="small">({{ denied_percent }}%)</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-header" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                    <h5 class="mb-0">🔥 Популярные тесты</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for test in top_tests %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ test.title }}
+                            <span class="badge rounded-pill" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                                {{ test.results_count }}
+                            </span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-muted">Нет данных</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                    <h5 class="mb-0">🕐 Последние результаты</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Соискатель</th>
+                                    <th>Тест</th>
+                                    <th>Балл</th>
+                                    <th>Дата</th>
+                                    <th>Решение</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in latest_results %}
+                                <tr>
+                                    <td>
+                                        {% if result.session.user.get_full_name %}
+                                            <strong>{{ result.session.user.get_full_name }}</strong>
+                                        {% else %}
+                                            {{ result.session.user.username }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ result.session.test.title }}</td>
+                                    <td><strong>{{ result.total_score }}</strong></td>
+                                    <td>{{ result.calculated_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        {% if result.decision == 'allowed' %}
+                                            <span class="badge" style="background-color: rgba(75, 209, 125, 0.8);">✓ Пройден</span>
+                                        {% elif result.decision == 'warning' %}
+                                            <span class="badge" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">⚠ Предупреждение</span>
+                                        {% else %}
+                                            <span class="badge" style="background-color: rgba(255, 46, 78, 0.8);">✗ Не пройден</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Нет результатов</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                    <h5 class="mb-0">👥 Сотрудники HR-отдела</h5>
+                    <small class="text-white-50">Мониторинг активности</small>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ФИО / Имя пользователя</th>
+                                    <th>Email</th>
+                                    <th>Статус аккаунта</th>
+                                    <th>Последняя активность</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for hr in hr_staff %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-2" style="width: 30px; height: 30px; background: #7653F2; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                                {{ hr.username|first|upper }}
+                                            </div>
+                                            <div>
+                                                {% if hr.get_full_name %}
+                                                    <strong>{{ hr.get_full_name }}</strong>
+                                                {% else %}
+                                                    <strong>{{ hr.username }}</strong>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ hr.email|default:"Не указан" }}</td>
+                                    <td>
+                                        {% if hr.is_active %}
+                                            <span class="badge bg-success">Активен</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Заблокирован</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if hr.last_login %}
+                                            <span title="{{ hr.last_login|date:'d.m.Y H:i' }}">
+                                                <i class="bi bi-clock"></i> {{ hr.last_login|timesince }} назад
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted"><i class="bi bi-clock-history"></i> Никогда</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        
+                                        <span class="text-muted small">HR-специалист</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Сотрудников HR не найдено</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                    <h5 class="mb-0">📊 Формирование отчетов</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="card text-center h-100" style="border: 2px solid rgba(75, 209, 125, 0.8);">
+                                <div class="card-body">
+                                    <i class="bi bi-file-earmark-spreadsheet" style="font-size: 3rem; color: #4BD17D;"></i>
+                                    <h5 class="card-title mt-3">Экспорт статистики тестирований</h5>
+                                    <p class="card-text">Выгрузка результатов соискателей</p>
+                                    <button type="button" class="btn w-100" style="background-color: rgba(75, 209, 125, 0.8); color: white;"
+                                            data-bs-toggle="modal" data-bs-target="#exportReportModal">
+                                        <i class="bi bi-download"></i> Сформировать отчет
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <div class="card text-center h-100" style="border: 2px solid rgba(109, 172, 255, 0.8);">
+                                <div class="card-body">
+                                    <i class="bi bi-calendar-check" style="font-size: 3rem; color: #6DACFF;"></i>
+                                    <h5 class="card-title mt-3">Сводный отчет за день</h5>
+                                    <p class="card-text">Агрегированная статистика по допускам</p>
+                                    <a href="{% url 'hr_summary_report' %}" class="btn w-100" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                                        <i class="bi bi-file-text"></i> Скачать TXT
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="exportReportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                    <h5 class="modal-title">📥 Параметры экспорта</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="get" action="{% url 'export_hr_report' %}">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Период выгрузки</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="date" name="date_from" class="form-control" max="{% now 'Y-m-d' %}">
+                                    <small class="text-muted">С даты</small>
+                                </div>
+                                <div class="col-6">
+                                    <input type="date" name="date_to" class="form-control" max="{% now 'Y-m-d' %}">
+                                    <small class="text-muted">По дату</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Формат файла</label>
+                            <div class="d-grid gap-2">
+                                <label class="btn btn-outline-success">
+                                    <input type="radio" name="format" value="excel" checked> Excel (.xlsx) - рекомендуется
+                                </label>
+                                <label class="btn btn-outline-secondary">
+                                    <input type="radio" name="format" value="csv"> CSV
+                                </label>
+                            </div>
+                        </div>
+                        <div class="alert alert-info py-2 mb-0">
+                            <small><i class="bi bi-shield-lock-fill"></i> Данные будут автоматически обезличены (замена ФИО на UUID) согласно 152-ФЗ</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                            <i class="bi bi-download"></i> Экспортировать
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

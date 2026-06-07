@@ -1,0 +1,351 @@
+{% extends 'base.html' %}
+
+{% block title %}Психолог - Панель управления{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="display-6">🧠 Панель психолога</h2>
+                    <p class="text-muted">Оффлайн-контур | {{ today|date:"d.m.Y" }}</p>
+                </div>
+                <div class="d-flex gap-1">
+                    <button class="btn" style="background-color: rgba(109, 172, 255, 1); color: white; border: none;" data-bs-toggle="modal" data-bs-target="#exportModal">
+                        <i class="bi bi-cloud-upload"></i> Экспорт в онлайн-контур
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm text-center" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                <div class="card-body">
+                    <h6 class="mb-1">Всего за сегодня</h6>
+                    <h3 class="mb-0">{{ today_stats.total|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm text-center" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                <div class="card-body">
+                    <h6 class="mb-1">Допущено</h6>
+                    <h3 class="mb-0">{{ today_stats.allowed|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm text-center" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                <div class="card-body">
+                    <h6 class="mb-1">С предупреждением</h6>
+                    <h3 class="mb-0">{{ today_stats.warning|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm text-center" style="background-color: rgba(255, 46, 78, 0.8); color: white;">
+                <div class="card-body">
+                    <h6 class="mb-1">Не допущено</h6>
+                    <h3 class="mb-0">{{ today_stats.denied|default:0 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Последние 10 тестирований</h5>
+            <a href="{% url 'psychologist_detailed_results' %}" class="btn btn-light btn-sm">
+                <i class="bi bi-funnel"></i> Все результаты
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Сотрудник</th>
+                            <th>Тест</th>
+                            <th>Результат</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in recent_results %}
+                        <tr>
+                            <td class="text-nowrap">{{ result.calculated_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="me-2">
+                                        <i class="bi bi-person-circle text-primary" style="font-size: 1.5rem;"></i>
+                                    </div>
+                                    <div>
+                                        <strong>{{ result.session.user.get_full_name|default:result.session.user.username }}</strong>
+                                        <br><small class="text-muted">{{ result.session.user.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                                    {{ result.session.test.title|truncatechars:25 }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if result.session.test.test_type == 'scale' %}
+                                    
+                                    <div class="scale-tooltip" onmouseenter="showTooltip(this, event)" onmouseleave="hideTooltip(this)">
+                                        <span class="badge" style="background-color: rgba(109, 172, 255, 0.8); color: white; cursor: pointer;">
+                                            <i class="bi bi-bar-chart-fill me-1"></i>Шкалы
+                                        </span>
+                                        <div class="tooltip-content">
+                                            <h6><i class="bi bi-bar-chart-fill"></i> Результаты по шкалам</h6>
+                                            <ul class="list-unstyled mb-0">
+                                                {% for sr in result.scale_results.all %}
+                                                    <li>
+                                                        <div class="d-flex flex-column w-100">
+                                                            <div class="d-flex justify-content-between">
+                                                                <strong>{{ sr.scale.name }}:</strong>
+                                                                <span class="score-value">{{ sr.score }}</span>
+                                                            </div>
+                                                            {% if sr.interpretation %}
+                                                                <span class="interpretation text-end">{{ sr.interpretation }}</span>
+                                                            {% endif %}
+                                                        </div>
+                                                    </li>
+                                                {% empty %}
+                                                    <li class="text-warning text-center p-2">Нет данных</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    
+                                    <div class="scale-tooltip" onmouseenter="showTooltip(this, event)" onmouseleave="hideTooltip(this)">
+                                        {% if result.decision == 'allowed' %}
+                                            <span class="badge" style="background-color: rgba(75, 209, 125, 0.8); cursor: pointer;">
+                                                <i class="bi bi-check-circle me-1"></i>✓ Пройден
+                                            </span>
+                                        {% elif result.decision == 'warning' %}
+                                            <span class="badge" style="background-color: rgba(255, 229, 105, 0.8); color: #333; cursor: pointer;">
+                                                <i class="bi bi-exclamation-triangle me-1"></i>Предупреждение
+                                            </span>
+                                        {% else %}
+                                            <span class="badge" style="background-color: rgba(255, 46, 78, 0.8); cursor: pointer;">
+                                                <i class="bi bi-x-circle me-1"></i>✗ Не пройден
+                                            </span>
+                                        {% endif %}
+                                        
+                                        <div class="tooltip-content">
+                                            <h6><i class="bi bi-graph-up"></i> Результат тестирования</h6>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="text-muted">Набрано баллов:</span>
+                                                <span class="fw-bold" style="color: #7653F2;">{{ result.total_score }}/100</span>
+                                            </div>
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar" role="progressbar" 
+                                                     style="width: {{ result.total_score }}%; background-color: #7653F2;"
+                                                     aria-valuenow="{{ result.total_score }}" aria-valuemin="0" aria-valuemax="100">
+                                                </div>
+                                            </div>
+                                            <small class="text-muted d-block mt-2">
+                                                <i class="bi bi-info-circle me-1"></i>
+                                                Порог допуска: 85 баллов
+                                            </small>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'psychologist_detailed_results' %}?employee={{ result.session.user.id }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Детали
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="bi bi-database-exclamation" style="font-size: 2rem;"></i><br>
+                                Нет данных за выбранный период
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                <h5 class="modal-title">📊 Экспорт данных</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="get" action="{% url 'export_data' %}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Период экспорта</label>
+                        <div class="row">
+                            <div class="col-6 mb-2">
+                                <label class="form-label small text-muted">С даты</label>
+                                <input type="date" name="date_from" class="form-control" max="{% now 'Y-m-d' %}">
+                                <small class="text-muted">Оставьте пустым для экспорта с начала</small>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="form-label small text-muted">По дату</label>
+                                <input type="date" name="date_to" class="form-control" max="{% now 'Y-m-d' %}">
+                                <small class="text-muted">Оставьте пустым для экспорта по текущую дату</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Формат экспорта</label>
+                        <div class="d-grid gap-2">
+                            <label class="btn btn-outline-primary text-start">
+                                <input type="radio" name="format" value="excel" checked>
+                                <i class="bi bi-file-earmark-excel me-2"></i> <strong>Excel (.xlsx)</strong> — Статистика + Детали
+                            </label>
+                            <label class="btn btn-outline-secondary text-start">
+                                <input type="radio" name="format" value="json">
+                                <i class="bi bi-filetype-json me-2"></i> <strong>JSON</strong> — Для онлайн-контура (с SHA-256)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mb-0" style="background-color: rgba(109, 172, 255, 0.15); border-color: rgba(109, 172, 255, 0.4);">
+                        <i class="bi bi-info-circle me-1"></i> 
+                        <small>Если не указать даты, будут экспортированы все данные. ФИО и email заменяются на UUID (152-ФЗ).</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                        <i class="bi bi-download"></i> Экспортировать
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+
+    .scale-tooltip {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+    }
+    
+    .scale-tooltip .tooltip-content {
+        position: fixed;
+        z-index: 99999;
+        visibility: hidden;
+        opacity: 0;
+        width: 280px;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+        color: #2d3748;
+        text-align: left;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 10px 40px rgba(118, 83, 242, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(118, 83, 242, 0.2);
+        transition: opacity 0.2s;
+        pointer-events: none;
+    }
+
+    .scale-tooltip .tooltip-content::after {
+        content: "";
+        position: absolute;
+        bottom: -8px;
+        left: 50%;
+        margin-left: -8px;
+        border-width: 8px;
+        border-style: solid;
+        border-color: #ffffff transparent transparent transparent;
+    }
+    
+    .scale-tooltip.active .tooltip-content {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .scale-tooltip .tooltip-content h6 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #7653F2;
+        margin: 0 0 12px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid rgba(118, 83, 242, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .scale-tooltip .tooltip-content ul {
+        padding-left: 0;
+        list-style: none;
+        margin: 0;
+    }
+
+    .scale-tooltip .tooltip-content li {
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        background-color: rgba(118, 83, 242, 0.04);
+        border-left: 3px solid rgba(118, 83, 242, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .scale-tooltip .tooltip-content li:last-child { margin-bottom: 0; }
+    .scale-tooltip .tooltip-content li strong { color: #4a5568; font-weight: 600; margin-right: 6px; }
+    .scale-tooltip .tooltip-content li .score-value { color: #7653F2; font-weight: 700; font-size: 0.9rem; }
+    .scale-tooltip .tooltip-content li .interpretation { color: #718096; font-size: 0.75rem; font-weight: 500; margin-left: auto; padding: 2px 8px; background-color: rgba(118, 83, 242, 0.08); border-radius: 12px; }
+</style>
+
+<script>
+    function showTooltip(element, event) {
+        const tooltip = element.querySelector('.tooltip-content');
+        if (!tooltip) return;
+        
+        element.classList.add('active');
+
+        const rect = element.getBoundingClientRect();
+        const tooltipWidth = 280;
+        const tooltipHeight = tooltip.offsetHeight;
+        
+        let left = rect.left + (rect.width / 2) - (tooltipWidth / 2);
+        let top = rect.bottom + 10;
+
+        if (left + tooltipWidth > window.innerWidth) {
+            left = window.innerWidth - tooltipWidth - 10;
+        }
+
+        if (left < 10) {
+            left = 10;
+        }
+
+        if (top + tooltipHeight > window.innerHeight) {
+            top = rect.top - tooltipHeight - 10;
+        }
+        
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+    }
+    
+    function hideTooltip(element) {
+        element.classList.remove('active');
+    }
+</script>
+{% endblock %}

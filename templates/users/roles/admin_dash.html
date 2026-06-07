@@ -1,0 +1,874 @@
+{% extends 'base.html' %}
+
+{% block title %}Администратор - Панель управления{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="display-6">🔧 Панель администратора системы</h2>
+            <p class="text-muted">Управление пользователями, тестами и настройками системы</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Всего пользователей</h6>
+                            <h2 class="mb-0">{{ users_count|default:0 }}</h2>
+                        </div>
+                        <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Сессий</h6>
+                            <h2 class="mb-0">{{ sessions_count|default:0 }}</h2>
+                        </div>
+                        <i class="bi bi-clipboard-check" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Результатов тестирований</h6>
+                            <h2 class="mb-0">{{ results_count|default:0 }}</h2>
+                        </div>
+                        <i class="bi bi-bar-chart" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                    <h5 class="mb-0">👥 Управление пользователями</h5>
+                    <div>
+                        <a href="{% url 'user_management' %}" class="btn btn-light btn-sm me-2">
+                            <i class="bi bi-list-ul"></i> Все пользователи
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Почта / Логин</th>
+                                    <th>ФИО</th>
+                                    <th>Дата рождения</th>
+                                    <th>Роль</th>
+                                    <th>Дата регистрации</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            
+                            <tbody>
+                                {% for user in recent_users %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ user.email|default:"—" }}</strong>
+                                    </td>
+                                    <td>
+                                        {% if user.get_full_name %}
+                                            {{ user.get_full_name }}
+                                        {% else %}
+                                            {{ user.username }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if user.profile.birth_date %}
+                                            {{ user.profile.birth_date|date:"d.m.Y" }}
+                                        {% else %}
+                                            <span class="text-muted">Не указана</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for ur in user.userrole_set.all %}
+                                            <span class="badge" style="background-color: rgba(118, 83, 242, 0.8);">
+                                                {{ ur.role.name }}
+                                            </span>
+                                        {% empty %}
+                                            <span class="text-muted">Нет роли</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>{{ user.date_joined|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge" style="background-color: rgba(75, 209, 125, 0.8);">Активен</span>
+                                        {% else %}
+                                            <span class="badge" style="background-color: rgba(255, 46, 78, 0.8);">Заблокирован</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm" 
+                                                style="background-color: rgba(109, 172, 255, 0.8); color: white; border-radius: 8px;" 
+                                                title="Редактировать"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#editUserModal{{ user.id }}">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <form method="post" action="{% url 'toggle_user_status' user.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm"
+                                                    style="background-color: {% if user.is_active %}rgba(255, 46, 78, 0.8){% else %}rgba(75, 209, 125, 0.8){% endif %}; color: white; border-radius: 8px;"
+                                                    title="{% if user.is_active %}Заблокировать{% else %}Разблокировать{% endif %}"
+                                                    onclick="return confirm('Изменить статус этого пользователя?')">
+                                                <i class="bi {% if user.is_active %}bi-lock{% else %}bi-unlock{% endif %}"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">Пользователи не найдены</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                    <h5 class="mb-0">📋 Управление тестами</h5>
+                    <div>
+                        <button class="btn btn-light btn-sm me-2" data-bs-toggle="modal" data-bs-target="#importTestModal">
+                            <i class="bi bi-upload"></i> Импорт из онлайн-контура
+                        </button>
+                        <a href="{% url 'export_offline_contour' %}" class="btn btn-light btn-sm">
+                            <i class="bi bi-download"></i> Экспорт в оффлайн-контур
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info" style="background-color: rgba(109, 172, 255, 0.2); border-color: rgba(109, 172, 255, 0.8);">
+                        <i class="bi bi-info-circle"></i> <strong>Информация:</strong> Тесты создаются главным психологом и требуют активации администратором перед использованием
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Название теста</th>
+                                    <th>Описание</th>
+                                    <th>Вопросов</th>
+                                    <th>Статус</th>
+                                    <th>Дата создания</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for test in tests %}
+                                <tr>
+                                    <td><strong>{{ test.title }}</strong></td>
+                                    <td>{{ test.description|truncatewords:8 }}</td>
+                                    <td>
+                                        <span class="badge" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                                            {{ test.questions_count|default:0 }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if test.status == 'draft' %}
+                                            <span class="badge" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                                                В рассмотрении
+                                            </span>
+                                        {% elif test.status == 'active' %}
+                                            <span class="badge" style="background-color: rgba(75, 209, 125, 0.8);">
+                                                Активен
+                                            </span>
+                                        {% else %}
+                                            <span class="badge" style="background-color: rgba(255, 46, 78, 0.8);">
+                                                Отклонён
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ test.created_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'view_test_questions' test.id %}" 
+                                           class="btn btn-sm me-1" 
+                                           style="background-color: rgba(109, 172, 255, 0.8); color: white; border-radius: 8px;" 
+                                           title="Просмотреть вопросы">
+                                            <i class="bi bi-eye"></i> Вопросы
+                                        </a>
+                                        
+                                        {% if test.status == 'draft' %}
+                                        <form method="post" action="{% url 'approve_test' test.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm" style="background-color: rgba(75, 209, 125, 0.8); color: white; border-radius: 8px;" title="Активировать">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                        <button class="btn btn-sm" style="background-color: rgba(255, 46, 78, 0.8); color: white; border-radius: 8px;" title="Отклонить" data-bs-toggle="modal" data-bs-target="#rejectTestModal{{ test.id }}">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                        {% else %}
+                                        <button class="btn btn-sm" style="background-color: rgba(180, 187, 207, 0.8); color: white; border-radius: 8px;" title="Просмотр" disabled>
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Нет тестов на рассмотрение</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                    <h5 class="mb-0">⚖️ Весовые коэффициенты (Ожидает проверки)</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_coefs %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Коэффициент</th>
+                                    <th>Значение</th>
+                                    <th>Дата заявки</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for coef in pending_coefs %}
+                                <tr>
+                                    <td>{{ coef.name }}</td>
+                                    <td><strong>{{ coef.value }}%</strong></td>
+                                    <td>{{ coef.created_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'approve_weight_coef' coef.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm" style="background-color: rgba(75, 209, 125, 0.8); color: white; border-radius: 8px;" title="Одобрить">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                        <button class="btn btn-sm" style="background-color: rgba(255, 46, 78, 0.8); color: white; border-radius: 8px;" title="Отклонить" data-bs-toggle="modal" data-bs-target="#rejectCoefModal{{ coef.id }}">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">Нет новых заявок на изменение коэффициентов</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                    <h5 class="mb-0">📊 Пороговые значения (Ожидает проверки)</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_thresholds %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Параметр</th>
+                                    <th>Баллы</th>
+                                    <th>Дата заявки</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in pending_thresholds %}
+                                <tr>
+                                    <td>{{ t.name|capfirst }}</td>
+                                    <td><strong>{{ t.value }}</strong></td>
+                                    <td>{{ t.created_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'approve_threshold' t.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm" style="background-color: rgba(75, 209, 125, 0.8); color: white; border-radius: 8px;" title="Одобрить">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                        <button class="btn btn-sm" style="background-color: rgba(255, 46, 78, 0.8); color: white; border-radius: 8px;" title="Отклонить" data-bs-toggle="modal" data-bs-target="#rejectThreshModal{{ t.id }}">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">Нет новых заявок на изменение порогов</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                    <h5 class="mb-0">⏱️ Нормативы скорости реакции (Ожидает проверки)</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_norms %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Возраст (от-до)</th>
+                                    <th>Норматив (мс)</th>
+                                    <th>Дата заявки</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for norm in pending_norms %}
+                                <tr>
+                                    <td>{{ norm.age_from }} - {{ norm.age_to }} лет</td>
+                                    <td><strong>{{ norm.norm_ms }} мс</strong></td>
+                                    <td>{{ norm.created_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'approve_age_norm' norm.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm" style="background-color: rgba(75, 209, 125, 0.8); color: white; border-radius: 8px;" title="Одобрить">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </form>
+                                        <button class="btn btn-sm" style="background-color: rgba(255, 46, 78, 0.8); color: white; border-radius: 8px;" title="Отклонить" data-bs-toggle="modal" data-bs-target="#rejectNormModal{{ norm.id }}">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">Нет новых заявок на изменение нормативов</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                    <h5 class="mb-0">📜 Журнал аудита</h5>
+                    <a href="{% url 'audit_log' %}" class="btn btn-light btn-sm">
+                        <i class="bi bi-eye"></i> Просмотреть все
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Время</th>
+                                    <th>Пользователь</th>
+                                    <th>Действие</th>
+                                    <th>Объект</th>
+                                    <th>Результат</th>
+                                    <th>IP адрес</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_audit_logs %}
+                                    {% for log in recent_audit_logs %}
+                                    <tr>
+                                        <td>{{ log.timestamp|date:"d.m.Y H:i" }}</td>
+                                        <td>
+                                            {% if log.user %}
+                                                {{ log.user.email|default:log.user.username }}
+                                            {% else %}
+                                                <span class="text-muted">System</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge" style="background-color: rgba(118, 83, 242, 0.8); color: white; font-size: 0.75rem;">
+                                                {{ log.get_action_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ log.object_name|default:"—" }}</td>
+                                        <td>
+                                            {% if log.result == 'success' %}
+                                                <span class="text-success">✓</span>
+                                            {% else %}
+                                                <span class="text-danger">✗</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><small class="text-muted">{{ log.ip_address|default:"—" }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Записи журнала отсутствуют</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: rgba(180, 187, 207, 0.8); color: white;">
+                    <h5 class="mb-0">⚙️ Системные настройки</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'admin_dash' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Максимальное время сессии (мин)</label>
+                            <input type="number" class="form-control" name="max_session_time" 
+                                   value="{{ max_session_time|default:60 }}" min="5" max="480">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Количество попыток входа</label>
+                            <input type="number" class="form-control" name="max_login_attempts" 
+                                   value="{{ max_login_attempts|default:5 }}" min="1" max="10">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Время блокировки при неудачном входе (мин)</label>
+                            <input type="number" class="form-control" name="lockout_time" 
+                                   value="{{ lockout_time|default:15 }}" min="5" max="60">
+                        </div>
+                        <button type="submit" class="btn w-100" style="background-color: rgba(180, 187, 207, 0.8); color: white;">
+                            <i class="bi bi-save"></i> Сохранить настройки
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                    <h5 class="mb-0">💾 Резервное копирование</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'create_backup' %}" class="btn" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                            <i class="bi bi-hdd"></i> Создать резервную копию сейчас
+                        </a>
+                        <button type="button" class="btn" style="background-color: rgba(109, 172, 255, 0.8); color: white;"
+                                data-bs-toggle="modal" data-bs-target="#restoreBackupModal">
+                            <i class="bi bi-upload"></i> Восстановить из копии
+                        </button>
+                        <button type="button" class="btn" style="background-color: rgba(255, 229, 105, 0.8); color: #333;"
+                                data-bs-toggle="modal" data-bs-target="#scheduleBackupModal">
+                            <i class="bi bi-calendar-check"></i> Настроить расписание
+                        </button>
+                    </div>
+                    <hr>
+                    <small class="text-muted">
+                        Последнее резервное копирование: <strong>{{ last_backup_date|default:"Не производилось" }}</strong>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                    <h5 class="mb-0">📊 Отчётность</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        
+                        <div class="col-md-12 mb-3">
+                            <div class="card text-center" style="border: 2px solid rgba(255, 46, 78, 0.8);">
+                                <div class="card-body">
+                                    <i class="bi bi-file-earmark-lock" style="font-size: 3rem; color: #FF2E4E;"></i>
+                                    <h6 class="card-title mt-3">Аудит безопасности</h6>
+                                    <p class="card-text small">Журнал действий пользователей</p>
+                                    <a href="{% url 'export_security_audit' %}" 
+                                       class="btn btn-sm" 
+                                       style="background-color: rgba(255, 46, 78, 0.8); color: white;">
+                                        <i class="bi bi-download"></i> Сформировать
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="importTestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                <h5 class="modal-title">Импорт тестов из онлайн-контура</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <form method="post" action="{% url 'import_from_online_contour' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Выберите файл экспорта с защищённого USB-носителя. Система автоматически проверит контрольную сумму.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Файл импорта (.json)</label>
+                        
+                        <input type="file" class="form-control" name="json_file" accept=".json" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Контрольная сумма (hash)</label>
+                        <input type="text" class="form-control" placeholder="Проверка выполняется автоматически..." readonly>
+                        <small class="text-muted">Не требуется вводить вручную, файл проверяется сам.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                        <i class="bi bi-upload"></i> Импортировать
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="exportJournalModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                <h5 class="modal-title">📜 Экспорт журнала аудита</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Период экспорта</label>
+                    <select class="form-select">
+                        <option>За последнюю смену</option>
+                        <option>За последнюю неделю</option>
+                        <option>За последний месяц</option>
+                        <option>Произвольный период</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Формат экспорта</label>
+                    <select class="form-select">
+                        <option value="json">JSON (рекомендуется)</option>
+                        <option value="csv">CSV</option>
+                        <option value="xlsx">Excel</option>
+                    </select>
+                </div>
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> Журнал содержит конфиденциальную информацию
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                    <i class="bi bi-download"></i> Экспортировать
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for test in tests %}
+{% if test.status == 'draft' %}
+<div class="modal fade" id="rejectTestModal{{ test.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(255, 46, 78, 0.8); color: white;">
+                <h5 class="modal-title">Отклонить тест</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'reject_test' test.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <label class="form-label">Причина отклонения:</label>
+                    <textarea class="form-control" name="rejection_reason" rows="3" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(255, 46, 78, 0.8); color: white;">Отклонить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+{% for coef in pending_coefs %}
+<div class="modal fade" id="rejectCoefModal{{ coef.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(255, 46, 78, 0.8); color: white;">
+                <h5 class="modal-title">Отклонить коэффициент</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'reject_weight_coef' coef.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <label class="form-label">Причина отклонения:</label>
+                    <textarea class="form-control" name="rejection_reason" rows="3" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(255, 46, 78, 0.8); color: white;">Отклонить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for t in pending_thresholds %}
+<div class="modal fade" id="rejectThreshModal{{ t.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(255, 46, 78, 0.8); color: white;">
+                <h5 class="modal-title">Отклонить порог</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'reject_threshold' t.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <label class="form-label">Причина отклонения:</label>
+                    <textarea class="form-control" name="rejection_reason" rows="3" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(255, 46, 78, 0.8); color: white;">Отклонить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for norm in pending_norms %}
+<div class="modal fade" id="rejectNormModal{{ norm.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(255, 46, 78, 0.8); color: white;">
+                <h5 class="modal-title">Отклонить норматив</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'reject_age_norm' norm.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <label class="form-label">Причина отклонения:</label>
+                    <textarea class="form-control" name="rejection_reason" rows="3" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(255, 46, 78, 0.8); color: white;">Отклонить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for user in recent_users %}
+<div class="modal fade" id="editUserModal{{ user.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                <h5 class="modal-title">Редактирование: {{ user.username }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'edit_user' user.id %}" id="editForm{{ user.id }}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">ФИО</label>
+                        <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Новый пароль <small class="text-muted">(оставьте пустым, если не меняете)</small></label>
+                        <input type="password" class="form-control" name="password" id="editPwd{{ user.id }}">
+                        <small class="text-danger" id="editPwdHint{{ user.id }}" style="display: none;">
+                            Пароль должен содержать: 8 символов, A-Z, a-z, 0-9, !@#$%^&*
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{ user.email }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Дата рождения</label>
+                        <input type="date" class="form-control" name="birth_date" 
+                               value="{{ user.employee_profile.birth_date|date:'Y-m-d' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Роль</label>
+                        <select class="form-select" name="role">
+                            <option value="">Выберите роль</option>
+                            <option value="chief_psychologist" {% if user.userrole_set.first.role.name == 'chief_psychologist' %}selected{% endif %}>Главный психолог</option>
+                            <option value="admin" {% if user.userrole_set.first.role.name == 'admin' %}selected{% endif %}>Администратор</option>
+                            <option value="hr_head" {% if user.userrole_set.first.role.name == 'hr_head' %}selected{% endif %}>Начальник HR отдела</option>
+                            <option value="testing_coordinator" {% if user.userrole_set.first.role.name == 'testing_coordinator' %}selected{% endif %}>Ответственный за тестирование</option>
+                            <option value="hr_specialist" {% if user.userrole_set.first.role.name == 'hr_specialist' %}selected{% endif %}>HR-специалист</option>
+                            <option value="applicant" {% if user.userrole_set.first.role.name == 'applicant' %}selected{% endif %}>Соискатель</option>
+                            <option value="employee" {% if user.userrole_set.first.role.name == 'employee' %}selected{% endif %}>Сотрудник</option>
+                            <option value="psychologist" {% if user.userrole_set.first.role.name == 'psychologist' %}selected{% endif %}>Психолог</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(109, 172, 255, 0.8); color: white;">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+document.querySelectorAll('form[id^="editForm"]').forEach(form => {
+    form.addEventListener('submit', function(e) {
+        const pwdInput = this.querySelector('input[name="password"]');
+        const hint = this.querySelector('small[id^="editPwdHint"]');
+        const pwd = pwdInput.value;
+
+        if (pwd.length > 0) {
+            const rules = [
+                { test: pwd.length >= 8, msg: "Минимум 8 символов" },
+                { test: /[A-ZА-ЯЁ]/.test(pwd), msg: "Заглавная буква" },
+                { test: /[a-zа-яё]/.test(pwd), msg: "Строчная буква" },
+                { test: /\d/.test(pwd), msg: "Цифра" },
+                { test: /[!@#$%^&*(),.?":{}|<>_-]/.test(pwd), msg: "Спецсимвол" }
+            ];
+            
+            const errors = rules.filter(r => !r.test).map(r => r.msg);
+
+            if (errors.length > 0) {
+                e.preventDefault(); 
+                hint.innerHTML = "<strong>Пароль не соответствует:</strong><br>• " + errors.join("<br>• ");
+                hint.style.display = 'block';
+            } else {
+                hint.style.display = 'none';
+            }
+        }
+    });
+});
+</script>
+
+<div class="modal fade" id="restoreBackupModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                <h5 class="modal-title">Восстановление из резервной копии</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'restore_backup' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>Внимание!</strong> 
+                        Восстановление заменит текущую базу данных. Убедитесь, что загружаемый файл имеет расширение <code>.sqlite3</code>.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Выберите файл бэкапа</label>
+                        <input type="file" class="form-control" name="backup_file" accept=".sqlite3" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                        <i class="bi bi-upload"></i> Восстановить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="scheduleBackupModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                <h5 class="modal-title">📅 Настройка расписания бэкапов</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'configure_backup_schedule' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">Выберите, когда система должна автоматически создавать резервные копии базы данных.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Режим копирования:</label>
+                        <select class="form-select" name="backup_schedule">
+                            <option value="disabled" {% if backup_schedule == 'disabled' %}selected{% endif %}>Отключено</option>
+                            <option value="start_shift" {% if backup_schedule == 'start_shift' %}selected{% endif %}>При начале каждой смены</option>
+                            <option value="daily" {% if backup_schedule == 'daily' %}selected{% endif %}>Каждые сутки (в 00:00)</option>
+                            <option value="weekly" {% if backup_schedule == 'weekly' %}selected{% endif %}>Каждую неделю (в понедельник)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="alert alert-info mb-0" style="background-color: rgba(109, 172, 255, 0.2); border-color: rgba(109, 172, 255, 0.8);">
+                        <i class="bi bi-info-circle"></i> <small>Настройка сохраняется в базу данных и применяется после перезапуска планировщика задач.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn" style="background-color: rgba(255, 229, 105, 0.8); color: #333;">
+                        <i class="bi bi-save"></i> Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

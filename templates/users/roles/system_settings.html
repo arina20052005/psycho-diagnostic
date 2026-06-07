@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Системные настройки{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="display-6">⚙️ Системные настройки</h2>
+            <p class="text-muted">Управление параметрами безопасности и сессий</p>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="row mb-3">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-success d-flex align-items-center shadow-sm" 
+                 style="background-color: rgba(75, 209, 125, 0.15); 
+                        border: 1px solid rgba(75, 209, 125, 0.8); 
+                        border-radius: 12px; 
+                        color: #2d6a4f;">
+                <i class="bi bi-check-circle-fill me-2 fs-4"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: rgba(180, 187, 207, 0.8); color: white;">
+                    <h5 class="mb-0">Основные параметры</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'system_settings' %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-clock"></i> 
+                                Максимальное время сессии (минут)
+                            </label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   name="max_session_time" 
+                                   value="{{ max_session_time }}" 
+                                   min="5" 
+                                   max="480"
+                                   required>
+                            <small class="text-muted">После истечения этого времени пользователь будет автоматически выведен из системы</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-shield-lock"></i> 
+                                Максимальное количество попыток входа
+                            </label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   name="max_login_attempts" 
+                                   value="{{ max_login_attempts }}" 
+                                   min="1" 
+                                   max="10"
+                                   required>
+                            <small class="text-muted">После превышения этого количества неудачных попыток аккаунт будет заблокирован</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-hourglass-split"></i> 
+                                Время блокировки при неудачном входе (минут)
+                            </label>
+                            <input type="number" 
+                                   class="form-control" 
+                                   name="lockout_time" 
+                                   value="{{ lockout_time }}" 
+                                   min="5" 
+                                   max="60"
+                                   required>
+                            <small class="text-muted">Период, на который блокируется аккаунт после превышения попыток входа</small>
+                        </div>
+
+                        <div class="alert alert-info" style="background-color: rgba(109, 172, 255, 0.2); border-color: rgba(109, 172, 255, 0.8);">
+                            <i class="bi bi-info-circle"></i> 
+                            <strong>Важно:</strong> Изменения вступают в силу немедленно. Текущие сессии не будут затронуты.
+                        </div>
+
+                        <button type="submit" class="btn w-100" style="background-color: rgba(180, 187, 207, 0.8); color: white;">
+                            <i class="bi bi-save"></i> Сохранить настройки
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: rgba(109, 172, 255, 0.8); color: white;">
+                    <h5 class="mb-0">💡 Информация</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Текущие значения:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <strong>Время сессии:</strong> {{ max_session_time }} мин
+                        </li>
+                        <li class="mb-2">
+                            <strong>Попытки входа:</strong> {{ max_login_attempts }}
+                        </li>
+                        <li class="mb-2">
+                            <strong>Блокировка:</strong> {{ lockout_time }} мин
+                        </li>
+                    </ul>
+                    <hr>
+                    <small class="text-muted">
+                        Эти настройки применяются ко всем пользователям системы и соответствуют требованиям безопасности ФСТЭК.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="{% url 'admin_dash' %}" class="btn" style="background-color: rgba(180, 187, 207, 0.8); color: white;">
+                <i class="bi bi-arrow-left"></i> Назад к панели администратора
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

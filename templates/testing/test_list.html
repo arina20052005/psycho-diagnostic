@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Доступные тесты{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Доступные тесты</h2>
+
+<div class="row">
+    {% for test in tests %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title">{{ test.title }}</h5>
+                <p class="card-text">{{ test.description }}</p>
+                <p class="text-muted">
+                    ⏱️ Лимит: {% if test.time_limit %}{{ test.time_limit }} сек{% else %}без ограничений{% endif %}
+                </p>
+                <a href="{% url 'test_warning' test.id %}" class="btn btn-primary btn-test">Начать тест</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">Тесты пока не созданы</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-4">
+    <a href="{% url 'my_results' %}" class="btn btn-outline-secondary">📊 Моя история результатов</a>
+</div>
+{% endblock %}

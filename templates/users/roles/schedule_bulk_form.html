@@ -1,0 +1,1016 @@
+{% extends 'base.html' %}
+
+{% block title %}Массовое добавление расписания{% endblock %}
+
+{% block content %}
+<style>
+
+    :root {
+        --color-yellow: #FFE569;
+        --color-green: #4BD17D;
+        --color-red: #FF2E4E;
+        --color-blue: #6DACFF;
+        --color-purple: #7653F2;
+        --color-gray: #B4BBCF;
+    }
+
+    .text-primary { color: var(--color-purple) !important; }
+    .text-success { color: var(--color-green) !important; }
+    .text-warning { color: #d4a017 !important; }
+    .text-info { color: var(--color-blue) !important; }
+    .text-danger { color: var(--color-red) !important; }
+    .text-secondary { color: var(--color-gray) !important; }
+    
+    .bg-primary { background-color: var(--color-purple) !important; }
+    .bg-success { background-color: var(--color-green) !important; }
+    .bg-warning { background-color: var(--color-yellow) !important; }
+    .bg-info { background-color: var(--color-blue) !important; }
+    .bg-danger { background-color: var(--color-red) !important; }
+    .bg-secondary { background-color: var(--color-gray) !important; }
+
+    .btn-primary {
+        background-color: var(--color-purple);
+        border-color: var(--color-purple);
+        color: white;
+    }
+    .btn-primary:hover {
+        background-color: #5a3fd6;
+        border-color: #5a3fd6;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(118, 83, 242, 0.3);
+    }
+    
+    .btn-outline-primary {
+        color: var(--color-purple);
+        border-color: var(--color-purple);
+    }
+    .btn-outline-primary:hover {
+        background-color: var(--color-purple);
+        color: white;
+    }
+    
+    .btn-secondary {
+        background-color: var(--color-gray);
+        border-color: var(--color-gray);
+        color: white;
+    }
+    .btn-secondary:hover {
+        background-color: #9aa3ba;
+        border-color: #9aa3ba;
+    }
+    
+    .btn-outline-danger {
+        color: var(--color-red);
+        border-color: var(--color-red);
+    }
+    .btn-outline-danger:hover {
+        background-color: var(--color-red);
+        color: white;
+    }
+    
+    .btn-outline-custom {
+        background: white;
+        color: var(--color-purple);
+        border: 2px solid var(--color-purple);
+    }
+    .btn-outline-custom:hover {
+        background: rgba(118, 83, 242, 0.1);
+        color: var(--color-purple);
+    }
+
+    .badge.bg-danger { background-color: var(--color-red) !important; }
+    .badge.bg-success { background-color: var(--color-green) !important; }
+    .badge.bg-info { background-color: var(--color-blue) !important; }
+    .badge.bg-secondary { background-color: var(--color-gray) !important; }
+    .badge.bg-warning { background-color: var(--color-yellow) !important; color: #333 !important; }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .card-header {
+        border-radius: 12px 12px 0 0 !important;
+        border-bottom: none;
+        padding: 1rem 1.25rem;
+    }
+    .card-header.bg-primary {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%) !important;
+        color: white;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--color-purple);
+        box-shadow: 0 0 0 0.2rem rgba(118, 83, 242, 0.25);
+    }
+
+    .schedule-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+    
+    .schedule-table th {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%);
+        color: white;
+        padding: 12px 8px;
+        text-align: center;
+        font-weight: 600;
+        min-width: 120px;
+        border: none;
+    }
+    
+    .schedule-table th:first-child {
+        min-width: 280px;
+        text-align: left;
+        padding-left: 20px;
+        border-radius: 8px 0 0 8px;
+    }
+    
+    .schedule-table th:last-child {
+        border-radius: 0 8px 8px 0;
+    }
+    
+    .employee-row {
+        background: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-radius: 8px;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+    
+    .employee-row:hover {
+        box-shadow: 0 4px 16px rgba(118, 83, 242, 0.15);
+        transform: translateY(-1px);
+    }
+    
+    .employee-cell {
+        padding: 15px 10px;
+        vertical-align: top;
+        border-bottom: none;
+    }
+    
+    .employee-cell:first-child {
+        padding-left: 20px;
+        border-radius: 8px 0 0 8px;
+    }
+    
+    .employee-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+    
+    .employee-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+    
+    .employee-name {
+        font-weight: 600;
+        color: #2d3748;
+    }
+    
+    .employee-email {
+        font-size: 0.85rem;
+        color: #718096;
+    }
+    
+    .day-cell {
+        padding: 10px 8px;
+        vertical-align: top;
+        min-height: 150px;
+        background: #fafbff;
+        border-left: 1px solid #f1f1f1;
+    }
+    
+    .day-cell:first-child {
+        border-left: none;
+    }
+    
+    .day-header {
+        text-align: center;
+        font-weight: 600;
+        color: var(--color-purple);
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid rgba(118, 83, 242, 0.1);
+    }
+    
+    .day-date {
+        font-size: 0.8rem;
+        color: #718096;
+        font-weight: normal;
+    }
+    
+    .time-slot {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 8px;
+        margin-bottom: 8px;
+        position: relative;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+    }
+    
+    .time-slot:hover {
+        border-color: var(--color-purple);
+        background: #f0f2ff;
+    }
+    
+    .time-slot.existing {
+        background: #e8f4fd;
+        border-color: var(--color-purple);
+        border-left: 3px solid var(--color-purple);
+    }
+    
+    .time-slot input,
+    .time-slot select {
+        font-size: 0.85rem;
+        padding: 4px 8px;
+        margin-bottom: 4px;
+        border-color: #e2e8f0;
+    }
+    
+    .time-slot input:focus,
+    .time-slot select:focus {
+        border-color: var(--color-purple);
+        box-shadow: 0 0 0 2px rgba(118, 83, 242, 0.2);
+    }
+    
+    .remove-slot {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: var(--color-red);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        line-height: 1;
+        opacity: 0.7;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+    
+    .remove-slot:hover {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+    
+    .add-slot-btn {
+        width: 100%;
+        padding: 6px;
+        background: rgba(118, 83, 242, 0.1);
+        border: 1px dashed var(--color-purple);
+        border-radius: 4px;
+        color: var(--color-purple);
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+    
+    .add-slot-btn:hover {
+        background: rgba(118, 83, 242, 0.2);
+        border-style: solid;
+    }
+    
+    .remove-employee-btn {
+        background: none;
+        border: none;
+        color: var(--color-red);
+        cursor: pointer;
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+        display: flex;
+        align-items: center;
+    }
+    
+    .remove-employee-btn:hover {
+        color: #a71d2a;
+    }
+    
+    .cancel-row-btn {
+        background: none;
+        border: none;
+        color: var(--color-gray);
+        cursor: pointer;
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+        margin-left: 8px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .cancel-row-btn:hover {
+        color: #9aa3ba;
+    }
+
+    .week-nav {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        justify-content: center;
+        margin: 20px 0;
+        flex-wrap: wrap;
+    }
+    
+    .week-nav-btn {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-size: 0.9rem;
+    }
+    
+    .week-nav-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(118, 83, 242, 0.3);
+    }
+    
+    .current-week {
+        font-weight: 600;
+        color: var(--color-purple);
+        font-size: 1rem;
+        padding: 4px 12px;
+        background: rgba(118, 83, 242, 0.1);
+        border-radius: 20px;
+    }
+
+    .employee-search-container {
+        position: relative;
+        margin-bottom: 15px;
+    }
+    
+    .employee-search-input {
+        width: 100%;
+        padding: 10px 40px 10px 15px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    
+    .employee-search-input:focus {
+        outline: none;
+        border-color: var(--color-purple);
+        box-shadow: 0 0 0 3px rgba(118, 83, 242, 0.15);
+    }
+    
+    .search-icon {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--color-gray);
+    }
+    
+    .employee-select-wrapper {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        margin-top: 5px;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .employee-option {
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+        border-bottom: 1px solid #f1f1f1;
+    }
+    
+    .employee-option:hover {
+        background: #f8f9ff;
+    }
+    
+    .employee-option:last-child {
+        border-bottom: none;
+    }
+    
+    .employee-option.selected {
+        background: #e0e7ff;
+        border-left: 3px solid var(--color-purple);
+    }
+    
+    .employee-option.hidden {
+        display: none;
+    }
+    
+    .existing-badge {
+        font-size: 0.7rem;
+        background: var(--color-green);
+        color: white;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-custom {
+        padding: 8px 20px;
+        font-size: 0.9rem;
+        border-radius: 8px;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+    }
+    
+    .btn-primary-custom {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%);
+        color: white;
+        border: none;
+    }
+    
+    .btn-primary-custom:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(118, 83, 242, 0.3);
+    }
+    
+    .btn-secondary-custom {
+        background: var(--color-gray);
+        color: white;
+        border: none;
+    }
+    
+    .btn-secondary-custom:hover {
+        background: #9aa3ba;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .page-title {
+        color: var(--color-purple);
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .schedule-table {
+            font-size: 0.85rem;
+        }
+        
+        .schedule-table th,
+        .schedule-table td {
+            padding: 8px 4px;
+        }
+        
+        .employee-cell:first-child {
+            min-width: 200px;
+        }
+        
+        .day-cell {
+            min-height: 120px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .action-buttons .btn-custom {
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    
+    <div class="page-header">
+        <h2 class="page-title">
+            <i class="bi bi-calendar-week"></i>
+            Добавление расписания тестирования
+        </h2>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="week-nav">
+                <button type="button" class="week-nav-btn" onclick="changeWeek(-1)">
+                    <i class="bi bi-chevron-left"></i> Предыдущая
+                </button>
+                <span class="current-week" id="currentWeekDisplay">
+                    {{ week_start|date:"d.m" }} — {{ week_end|date:"d.m.Y" }}
+                </span>
+                <button type="button" class="week-nav-btn" onclick="changeWeek(1)">
+                    Следующая <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+            <input type="hidden" id="weekStartInput" value="{{ week_start|date:'Y-m-d' }}">
+            <input type="hidden" id="weekEndInput" value="{{ week_end|date:'Y-m-d' }}">
+        </div>
+    </div>
+
+    <form id="bulkScheduleForm">
+        {% csrf_token %}
+
+        <div class="table-responsive">
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>Сотрудник</th>
+                        {% for day in week_days %}
+                        <th>
+                            {{ day.day_name }}<br>
+                            <span class="day-date">{{ day.full_date }}</span>
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody id="employeesBody">
+                    
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center mt-4 mb-4">
+            <button type="button" class="btn btn-outline-custom btn-custom" onclick="addEmployeeRow()">
+                <i class="bi bi-person-plus"></i> Редактировать или создать расписание
+            </button>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'schedule_list' %}" class="btn btn-secondary-custom btn-custom">
+                <i class="bi bi-x-circle"></i> Назад
+            </a>
+            <button type="button" class="btn btn-primary-custom btn-custom" onclick="saveAllSchedules()">
+                <i class="bi bi-check-circle"></i> Сохранить расписание
+            </button>
+        </div>
+    </form>
+</div>
+
+<template id="employeeRowTemplate">
+    <tr class="employee-row" data-employee-id="">
+        
+        <td class="employee-cell">
+            
+            <div class="employee-search-container">
+                <input type="text" 
+                       class="employee-search-input" 
+                       placeholder="🔍 Поиск сотрудника (ФИО или email)..."
+                       oninput="filterEmployees(this)">
+                <i class="bi bi-search search-icon"></i>
+            </div>
+
+            <div class="employee-select-wrapper" style="display: none;">
+                
+            </div>
+
+            <div class="employee-info" style="display: none;">
+                <div class="employee-avatar" data-initial="">?</div>
+                <div>
+                    <div class="employee-name" data-name="">Имя сотрудника</div>
+                    <div class="employee-email" data-email="">email@example.com</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-1 mt-2">
+                <button type="button" class="remove-employee-btn" onclick="removeEmployeeRow(this)" style="display: none;">
+                    <i class="bi bi-trash"></i> Удалить расписание
+                </button>
+                <button type="button" class="cancel-row-btn" onclick="cancelEmployeeRow(this)">
+                    <i class="bi bi-x-circle"></i> Отменить
+                </button>
+            </div>
+            <input type="hidden" name="employee_id" class="employee-id-input">
+        </td>
+        
+        {% for day in week_days %}
+        <td class="day-cell" data-day="{{ day.date_iso }}">
+            <div class="day-header">
+                {{ day.day_name }}
+                <div class="day-date">{{ day.full_date }}</div>
+            </div>
+            <div class="time-slots-container" data-day="{{ day.date_iso }}"></div>
+            <button type="button" class="add-slot-btn" onclick="addTimeSlot(this, '{{ day.date_iso }}')">
+                <i class="bi bi-plus"></i> Добавить
+            </button>
+        </td>
+        {% endfor %}
+    </tr>
+</template>
+
+<template id="timeSlotTemplate">
+    <div class="time-slot position-relative" data-schedule-id="">
+        <button type="button" class="remove-slot" onclick="removeTimeSlot(this)" title="Удалить">×</button>
+        <input type="time" name="time" class="form-control form-control-sm" required placeholder="Время">
+        <select name="test_id" class="form-select form-select-sm" required>
+            <option value="">Тест...</option>
+            {% for test in tests %}
+            <option value="{{ test.id }}">{{ test.title|truncatechars:20 }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="notes" class="form-control form-control-sm" placeholder="Заметки">
+        <input type="hidden" name="date" class="slot-date">
+        <input type="hidden" name="schedule_id" class="schedule-id-input">
+        <input type="hidden" name="action" class="slot-action" value="create">
+    </div>
+</template>
+
+<script>
+
+const employeesData = {{ employees|safe }};
+const existingSchedules = {{ existing_schedules_json|safe }};
+let currentWeekStart = new Date('{{ week_start|date:"Y-m-d" }}');
+let employeeCounter = 0;
+
+function formatDate(date) {
+    return date.toLocaleDateString('ru-RU', {day: '2-digit', month: '2-digit'});
+}
+
+function getDayName(date) {
+    return ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][date.getDay() === 0 ? 6 : date.getDay() - 1];
+}
+
+function generateWeekDays(weekStart) {
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+        const date = new Date(weekStart);
+        date.setDate(date.getDate() + i);
+        days.push({
+            date_iso: date.toISOString().split('T')[0],
+            day_name: getDayName(date),
+            full_date: formatDate(date)
+        });
+    }
+    return days;
+}
+
+function updateWeekDisplay() {
+    const weekEnd = new Date(currentWeekStart);
+    weekEnd.setDate(weekEnd.getDate() + 6);
+    
+    document.getElementById('currentWeekDisplay').textContent = 
+        `${formatDate(currentWeekStart)} — ${formatDate(weekEnd)}`;
+    document.getElementById('weekStartInput').value = currentWeekStart.toISOString().split('T')[0];
+    document.getElementById('weekEndInput').value = weekEnd.toISOString().split('T')[0];
+}
+
+function changeWeek(direction) {
+    currentWeekStart.setDate(currentWeekStart.getDate() + direction * 7);
+    updateWeekDisplay();
+    regenerateTableHeaders();
+}
+
+function regenerateTableHeaders() {
+    const weekDays = generateWeekDays(currentWeekStart);
+    const headerRow = document.querySelector('.schedule-table thead tr');
+    
+    const firstHeader = headerRow.querySelector('th:first-child').outerHTML;
+    
+    let headersHTML = firstHeader;
+    weekDays.forEach(day => {
+        headersHTML += `
+            <th>
+                ${day.day_name}<br>
+                <span class="day-date">${day.full_date}</span>
+            </th>
+        `;
+    });
+    
+    headerRow.innerHTML = headersHTML;
+    
+    document.querySelectorAll('.employee-row').forEach(row => {
+        const employeeCell = row.querySelector('.employee-cell');
+        const employeeId = row.dataset.employeeId;
+        
+        let cellsHTML = employeeCell.outerHTML;
+        weekDays.forEach(day => {
+            cellsHTML += `
+                <td class="day-cell" data-day="${day.date_iso}">
+                    <div class="day-header">
+                        ${day.day_name}
+                        <div class="day-date">${day.full_date}</div>
+                    </div>
+                    <div class="time-slots-container" data-day="${day.date_iso}"></div>
+                    <button type="button" class="add-slot-btn" onclick="addTimeSlot(this, '${day.date_iso}')">
+                        <i class="bi bi-plus"></i> Добавить
+                    </button>
+                </td>
+            `;
+        });
+        
+        row.innerHTML = cellsHTML;
+        if (employeeId) {
+            row.dataset.employeeId = employeeId;
+            loadExistingSchedulesForRow(row, employeeId);
+        }
+    });
+}
+
+function loadExistingSchedulesForRow(row, employeeId) {
+    if (!employeeId || !existingSchedules[employeeId]) return;
+    
+    const schedules = existingSchedules[employeeId];
+    
+    schedules.forEach(schedule => {
+        const dayCell = row.querySelector(`.day-cell[data-day="${schedule.date}"]`);
+        if (dayCell) {
+            const container = dayCell.querySelector('.time-slots-container');
+            addExistingTimeSlot(container, schedule);
+        }
+    });
+}
+
+function addExistingTimeSlot(container, schedule) {
+    const template = document.getElementById('timeSlotTemplate');
+    const clone = template.content.cloneNode(true);
+    const slot = clone.querySelector('.time-slot');
+    
+    slot.querySelector('[name="time"]').value = schedule.time;
+    slot.querySelector('[name="test_id"]').value = schedule.test_id;
+    slot.querySelector('[name="notes"]').value = schedule.notes || '';
+    slot.querySelector('.slot-date').value = schedule.date;
+    
+    slot.classList.add('existing');
+    slot.dataset.scheduleId = schedule.id;
+    slot.querySelector('.schedule-id-input').value = schedule.id;
+    slot.querySelector('.slot-action').value = 'update';
+    
+    const badge = document.createElement('span');
+    badge.className = 'existing-badge';
+    badge.textContent = '✓';
+    badge.title = 'Уже добавлено';
+    slot.appendChild(badge);
+    
+    container.appendChild(slot);
+}
+
+function filterEmployees(searchInput) {
+    const row = searchInput.closest('.employee-row');
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const selectWrapper = row.querySelector('.employee-select-wrapper');
+    
+    if (searchTerm.length > 0) {
+        selectWrapper.style.display = 'block';
+        
+        if (selectWrapper.children.length === 0) {
+            employeesData.forEach(emp => {
+                const option = document.createElement('div');
+                option.className = 'employee-option';
+                option.dataset.id = emp.id;
+                option.dataset.name = emp.name.toLowerCase();
+                option.dataset.email = emp.email.toLowerCase();
+                option.innerHTML = `
+                    <div class="employee-name">${emp.name}</div>
+                    <div class="employee-email">${emp.email}</div>
+                `;
+                option.onclick = () => selectEmployeeFromList(row, emp);
+                selectWrapper.appendChild(option);
+            });
+        }
+        
+        const options = selectWrapper.querySelectorAll('.employee-option');
+        options.forEach(option => {
+            const name = option.dataset.name;
+            const email = option.dataset.email;
+            
+            if (name.includes(searchTerm) || email.includes(searchTerm)) {
+                option.classList.remove('hidden');
+            } else {
+                option.classList.add('hidden');
+            }
+        });
+    } else {
+        selectWrapper.style.display = 'none';
+    }
+}
+
+function selectEmployeeFromList(row, employee) {
+    const searchInput = row.querySelector('.employee-search-input');
+    const selectWrapper = row.querySelector('.employee-select-wrapper');
+    const employeeInfo = row.querySelector('.employee-info');
+    const removeBtn = row.querySelector('.remove-employee-btn');
+    const idInput = row.querySelector('.employee-id-input');
+    
+    row.dataset.employeeId = employee.id;
+    idInput.value = employee.id;
+    
+    employeeInfo.querySelector('.employee-avatar').dataset.initial = employee.initial;
+    employeeInfo.querySelector('.employee-avatar').textContent = employee.initial;
+    employeeInfo.querySelector('[data-name]').textContent = employee.name;
+    employeeInfo.querySelector('[data-email]').textContent = employee.email;
+    
+    searchInput.style.display = 'none';
+    selectWrapper.style.display = 'none';
+    employeeInfo.style.display = 'flex';
+    removeBtn.style.display = 'inline-block';
+    
+    loadExistingSchedulesForRow(row, employee.id);
+}
+
+function addEmployeeRow() {
+    const template = document.getElementById('employeeRowTemplate');
+    const clone = template.content.cloneNode(true);
+    const tbody = document.getElementById('employeesBody');
+    
+    const row = clone.querySelector('.employee-row');
+    row.dataset.employeeId = '';
+    
+    tbody.appendChild(row);
+}
+
+function cancelEmployeeRow(btn) {
+    const row = btn.closest('.employee-row');
+    row.remove();
+}
+
+function removeEmployeeRow(btn) {
+    const row = btn.closest('.employee-row');
+    const employeeId = row.dataset.employeeId;
+    
+    if (!employeeId || employeeId === '') {
+        
+        row.remove();
+        return;
+    }
+
+    const slots = row.querySelectorAll('.time-slot.existing');
+    if (slots.length === 0) {
+        
+        row.remove();
+        return;
+    }
+    
+    if (!confirm(`Удалить ВСЕ запланированные тестирования для сотрудника?\n\nБудет удалено записей: ${slots.length}`)) {
+        return;
+    }
+
+    slots.forEach(slot => {
+        slot.querySelector('.slot-action').value = 'delete';
+        slot.style.opacity = '0.5';
+        slot.style.background = '#ffebee';
+        slot.querySelector('.remove-slot').textContent = '🗑️';
+        slot.querySelector('.remove-slot').title = 'Будет удалено';
+        slot.querySelector('.remove-slot').onclick = () => restoreTimeSlot(slot);
+    });
+
+    alert(`✅ Все записи сотрудника помечены на удаление.\nНажмите "Сохранить расписание" для применения изменений.`);
+}
+
+function addTimeSlot(btn, dateIso) {
+    const template = document.getElementById('timeSlotTemplate');
+    const clone = template.content.cloneNode(true);
+    const dayCell = btn.closest('.day-cell');
+    const container = dayCell.querySelector('.time-slots-container');
+    
+    const slot = clone.querySelector('.time-slot');
+    slot.querySelector('.slot-date').value = dateIso;
+    
+    container.appendChild(slot);
+}
+
+function removeTimeSlot(btn) {
+    const slot = btn.closest('.time-slot');
+    const action = slot.querySelector('.slot-action').value;
+    const scheduleId = slot.querySelector('.schedule-id-input').value;
+    
+    if (action === 'update' && scheduleId) {
+        slot.querySelector('.slot-action').value = 'delete';
+        slot.style.opacity = '0.5';
+        slot.querySelector('.remove-slot').textContent = '↺';
+        slot.querySelector('.remove-slot').title = 'Восстановить';
+        slot.querySelector('.remove-slot').onclick = () => restoreTimeSlot(slot);
+    } else {
+        slot.remove();
+    }
+}
+
+function restoreTimeSlot(slot) {
+    slot.querySelector('.slot-action').value = 'update';
+    slot.style.opacity = '1';
+    slot.style.background = '';
+    slot.querySelector('.remove-slot').textContent = '×';
+    slot.querySelector('.remove-slot').title = 'Удалить';
+    slot.querySelector('.remove-slot').onclick = () => removeTimeSlot(slot);
+}
+
+function saveAllSchedules() {
+    const schedules = [];
+    const rows = document.querySelectorAll('.employee-row');
+    
+    rows.forEach(row => {
+        const employeeId = row.dataset.employeeId;
+        
+        if (!employeeId || employeeId === '') {
+            return;
+        }
+        
+        const slots = row.querySelectorAll('.time-slot');
+        slots.forEach(slot => {
+            const time = slot.querySelector('[name="time"]').value;
+            const testId = slot.querySelector('[name="test_id"]').value;
+            const notes = slot.querySelector('[name="notes"]').value || '';
+            const date = slot.querySelector('.slot-date').value;
+            const action = slot.querySelector('.slot-action').value;
+            const scheduleId = slot.querySelector('.schedule-id-input').value;
+            
+            if (time && testId && date) {
+                const item = {
+                    employee_id: employeeId,
+                    date: date,
+                    time: time,
+                    test_id: testId,
+                    notes: notes,
+                    action: action
+                };
+                
+                if (scheduleId) {
+                    item.id = scheduleId;
+                }
+                
+                schedules.push(item);
+            }
+        });
+    });
+    
+    if (schedules.length === 0) {
+        alert('Добавьте хотя бы одну смену!');
+        return;
+    }
+    
+    fetch('{% url "schedule_bulk_add" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ schedules: schedules })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`✅ Обработано: ${data.created} создано, ${data.updated} обновлено, ${data.deleted} удалено`);
+            window.location.href = '{% url "schedule_list" %}';
+        } else {
+            alert('❌ Ошибка: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('❌ Ошибка при сохранении');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateWeekDisplay();
+});
+</script>
+{% endblock %}

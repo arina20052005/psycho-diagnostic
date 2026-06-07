@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактирование вопроса{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: rgba(118, 83, 242, 0.8);">
+                    <h4 class="mb-0">✏️ Редактирование вопроса</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'edit_question' question.id %}">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тип вопроса</label>
+                            <select class="form-select" name="question_type" id="questionType" required>
+                                <option value="single" {% if question.question_type == 'single' %}selected{% endif %}>Один вариант ответа</option>
+                                <option value="multiple" {% if question.question_type == 'multiple' %}selected{% endif %}>Несколько вариантов ответа</option>
+                                <option value="reaction" {% if question.question_type == 'reaction' %}selected{% endif %}>Тест на реакцию</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Категория вопроса</label>
+                            <select class="form-select" name="category" required>
+                                <option value="psychology" {% if question.category == 'psychology' %}selected{% endif %}>🧠 Психологический тест</option>
+                                <option value="decision" {% if question.category == 'decision' %}selected{% endif %}>🤔 Ситуационный (решения)</option>
+                                <option value="reaction" {% if question.category == 'reaction' %}selected{% endif %}>⚡ Тест на реакцию</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Текст вопроса</label>
+                            <textarea class="form-control" name="text" rows="3" required>{{ question.text }}</textarea>
+                        </div>
+
+                        <div id="answersSection" style="{% if question.question_type == 'reaction' %}display: none;{% endif %}">
+                            <h5>Варианты ответов:</h5>
+                            <div id="answersContainer">
+                                {% for answer in question.answers.all %}
+                                <div class="card mb-2 answer-item">
+                                    <div class="card-body">
+                                        <div class="mb-2">
+                                            <input type="text" class="form-control" name="answer_text[]" value="{{ answer.text }}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <input type="number" class="form-control" name="answer_score[]" value="{{ answer.score }}">
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="answer_correct[]" value="{{ forloop.counter0 }}" {% if answer.is_correct %}checked{% endif %}>
+                                            <label class="form-check-label">
+                                                Правильный ответ
+                                            </label>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="this.closest('.answer-item').remove()">
+                                            Удалить
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addAnswer()">
+                                + Добавить вариант
+                            </button>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-between">
+                            <button type="submit" class="btn" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                                ✓ Сохранить изменения
+                            </button>
+                            <a href="{% url 'manage_test_questions' test.id %}" class="btn btn-outline-secondary">
+                                Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let answerCount = {{ question.answers.count }};
+
+function addAnswer() {
+    answerCount++;
+    const container = document.getElementById('answersContainer');
+    const html = `
+        <div class="card mb-2 answer-item">
+            <div class="card-body">
+                <div class="mb-2">
+                    <input type="text" class="form-control" name="answer_text[]" placeholder="Текст ответа" required>
+                </div>
+                <div class="mb-2">
+                    <input type="number" class="form-control" name="answer_score[]" placeholder="Балл за ответ" value="0">
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="answer_correct[]" value="${answerCount - 1}" id="correct${answerCount - 1}">
+                    <label class="form-check-label" for="correct${answerCount - 1}">
+                        Правильный ответ
+                    </label>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="this.closest('.answer-item').remove()">
+                    Удалить
+                </button>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+}
+
+document.getElementById('questionType').addEventListener('change', function() {
+    const answersSection = document.getElementById('answersSection');
+    if (this.value === 'reaction') {
+        answersSection.style.display = 'none';
+    } else {
+        answersSection.style.display = 'block';
+    }
+});
+</script>
+{% endblock %}

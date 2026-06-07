@@ -1,0 +1,730 @@
+{% extends 'base.html' %}
+{% block title %}Расписание тестирования{% endblock %}
+
+{% block content %}
+<style>
+
+    :root {
+        --color-yellow: #FFE569;
+        --color-green: #4BD17D;
+        --color-red: #FF2E4E;
+        --color-blue: #6DACFF;
+        --color-purple: #7653F2;
+        --color-gray: #B4BBCF;
+    }
+
+    .text-primary { color: var(--color-purple) !important; }
+    .text-success { color: var(--color-green) !important; }
+    .text-warning { color: #d4a017 !important; }
+    .text-info { color: var(--color-blue) !important; }
+    .text-danger { color: var(--color-red) !important; }
+    .text-secondary { color: var(--color-gray) !important; }
+    
+    .bg-primary { background-color: var(--color-purple) !important; }
+    .bg-success { background-color: var(--color-green) !important; }
+    .bg-warning { background-color: var(--color-yellow) !important; }
+    .bg-info { background-color: var(--color-blue) !important; }
+    .bg-danger { background-color: var(--color-red) !important; }
+    .bg-secondary { background-color: var(--color-gray) !important; }
+
+    .btn-primary {
+        background-color: var(--color-purple);
+        border-color: var(--color-purple);
+        color: white;
+        transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+        background-color: #5a3fd6;
+        border-color: #5a3fd6;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(118, 83, 242, 0.3);
+    }
+    
+    .btn-outline-primary {
+        color: var(--color-purple);
+        border-color: var(--color-purple);
+        transition: all 0.2s ease;
+    }
+    .btn-outline-primary:hover {
+        background-color: var(--color-purple);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(118, 83, 242, 0.2);
+    }
+    
+    .btn-secondary {
+        background-color: var(--color-gray);
+        border-color: var(--color-gray);
+        color: white;
+        transition: all 0.2s ease;
+    }
+    .btn-secondary:hover {
+        background-color: #9aa3ba;
+        border-color: #9aa3ba;
+        transform: translateY(-1px);
+    }
+    
+    .btn-outline-danger {
+        color: var(--color-red);
+        border-color: var(--color-red);
+        transition: all 0.2s ease;
+    }
+    .btn-outline-danger:hover {
+        background-color: var(--color-red);
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .badge {
+        font-weight: 500;
+        padding: 0.4em 0.7em;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .badge.bg-danger { background-color: var(--color-red) !important; }
+    .badge.bg-success { background-color: var(--color-green) !important; }
+    .badge.bg-info { background-color: var(--color-blue) !important; }
+    .badge.bg-secondary { background-color: var(--color-gray) !important; }
+    .badge.bg-warning { background-color: var(--color-yellow) !important; color: #333 !important; }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: box-shadow 0.2s ease;
+    }
+    .card:hover {
+        box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .card-header {
+        border-radius: 12px 12px 0 0 !important;
+        border-bottom: none;
+        padding: 1rem 1.25rem;
+        font-weight: 600;
+    }
+    .card-header.bg-primary {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%) !important;
+        color: white;
+    }
+    .card-body {
+        padding: 1.25rem;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--color-purple);
+        box-shadow: 0 0 0 0.2rem rgba(118, 83, 242, 0.25);
+        outline: none;
+    }
+    .form-label {
+        font-weight: 500;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: transform 0.2s, box-shadow 0.2s;
+        overflow: hidden;
+        position: relative;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+    .stat-card.total::before { background: linear-gradient(90deg, var(--color-purple), #5a3fd6); }
+    .stat-card.overdue::before { background: linear-gradient(90deg, #d4a017, #b8860b); }
+    .stat-card.completed::before { background: linear-gradient(90deg, var(--color-green), #3db86d); }
+    .stat-card.scheduled::before { background: linear-gradient(90deg, var(--color-blue), #5a9fd6); }
+    
+    .stat-card .card-body {
+        padding: 1.5rem;
+        text-align: center;
+    }
+    .stat-card .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        opacity: 0.8;
+    }
+    .stat-card.total .stat-icon { color: var(--color-purple); }
+    .stat-card.overdue .stat-icon { color: #d4a017; }
+    .stat-card.completed .stat-icon { color: var(--color-green); }
+    .stat-card.scheduled .stat-icon { color: var(--color-blue); }
+    
+    .stat-card .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0.25rem 0;
+    }
+    .stat-card.total .stat-value { color: var(--color-purple); }
+    .stat-card.overdue .stat-value { color: #d4a017; }
+    .stat-card.completed .stat-value { color: var(--color-green); }
+    .stat-card.scheduled .stat-value { color: var(--color-blue); }
+    
+    .stat-card .stat-label {
+        color: #718096;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .schedule-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.9rem;
+        table-layout: fixed;
+        width: 100%;
+    }
+    
+    .schedule-table thead th {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%);
+        color: white;
+        font-weight: 600;
+        padding: 0.6rem 0.75rem;
+        border: none;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+    
+    .schedule-table thead th:first-child { border-radius: 8px 0 0 0; }
+    .schedule-table thead th:last-child { border-radius: 0 8px 0 0; }
+    
+    .schedule-table tbody tr {
+        transition: background-color 0.2s, transform 0.2s;
+    }
+    
+    .schedule-table tbody tr:hover {
+        background-color: rgba(118, 83, 242, 0.05);
+        transform: translateX(4px);
+    }
+    
+    .schedule-table tbody tr.table-warning {
+        background-color: rgba(255, 229, 105, 0.15) !important;
+        border-left: 3px solid #d4a017;
+    }
+    
+    .schedule-table td {
+        padding: 0.4rem 0.75rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f1f1;
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .schedule-table td:first-child {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.85rem;
+    }
+
+    .schedule-table th:nth-child(1),
+    .schedule-table td:nth-child(1) { width: 85px; }
+    
+    .schedule-table th:nth-child(2),
+    .schedule-table td:nth-child(2) { width: 35%; }
+    
+    .schedule-table th:nth-child(3),
+    .schedule-table td:nth-child(3) { width: 30%; }
+    
+    .schedule-table th:nth-child(4),
+    .schedule-table td:nth-child(4) { width: 20%; }
+    
+    .schedule-table th:nth-child(5),
+    .schedule-table td:nth-child(5) { width: 60px; text-align: center; }
+
+    .schedule-table .avatar-circle {
+        width: 26px;
+        height: 26px;
+        font-size: 0.7rem;
+        flex-shrink: 0;
+    }
+
+    .schedule-table td:nth-child(2) {
+        font-size: 0.85rem;
+    }
+
+    .schedule-table td:nth-child(3) .badge {
+        font-size: 0.7rem;
+        padding: 0.25em 0.45em;
+        font-weight: 500;
+        display: inline-flex;
+        max-width: 100%;
+    }
+
+    .schedule-table td:nth-child(4) .badge {
+        font-size: 0.7rem;
+        padding: 0.25em 0.45em;
+        font-weight: 500;
+    }
+
+    .schedule-table td:nth-child(5) .btn-sm {
+        padding: 0.1rem 0.35rem;
+        font-size: 0.75rem;
+    }
+    
+    .schedule-table td:nth-child(5) .btn-outline-danger i.bi {
+        font-size: 0.75rem;
+        vertical-align: -1px;
+    }
+    
+    .schedule-table td:nth-child(5) .text-muted i.bi {
+        font-size: 0.8rem;
+        color: var(--color-gray) !important;
+    }
+
+    .schedule-table td i.bi {
+        font-size: 0.8rem;
+        vertical-align: -1px;
+        margin-right: 3px;
+    }
+
+    .schedule-table .badge i.bi {
+        font-size: 0.7rem;
+        margin-right: 2px;
+    }
+
+    .table-container.no-scroll {
+        overflow-x: visible !important;
+        width: 100%;
+    }
+
+    @media (max-width: 992px) {
+        .schedule-table {
+            font-size: 0.85rem;
+        }
+        .schedule-table td {
+            padding: 0.35rem 0.5rem;
+        }
+        .schedule-table .avatar-circle {
+            width: 24px;
+            height: 24px;
+            font-size: 0.65rem;
+        }
+        .table-container.no-scroll {
+            overflow-x: auto;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .schedule-table {
+            font-size: 0.8rem;
+        }
+        .schedule-table td {
+            padding: 0.3rem 0.4rem;
+        }
+        .schedule-table thead th {
+            padding: 0.5rem 0.6rem;
+            font-size: 0.8rem;
+        }
+        .schedule-table .avatar-circle {
+            width: 22px;
+            height: 22px;
+            font-size: 0.6rem;
+        }
+        .schedule-table td:first-child {
+            width: 75px;
+            font-size: 0.8rem;
+        }
+        .schedule-table td:nth-child(3) .badge,
+        .schedule-table td:nth-child(4) .badge {
+            font-size: 0.65rem;
+            padding: 0.2em 0.4em;
+        }
+        .schedule-table th:nth-child(2),
+        .schedule-table td:nth-child(2) { width: 40%; }
+        .schedule-table th:nth-child(3),
+        .schedule-table td:nth-child(3) { width: 35%; }
+    }
+
+    .day-card {
+        margin-bottom: 1rem;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: box-shadow 0.2s;
+    }
+    .day-card:hover {
+        box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    .day-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+    }
+    .day-card .card-header:not(.bg-primary) {
+        background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+        color: var(--color-purple);
+        border-bottom: 2px solid rgba(118, 83, 242, 0.1);
+    }
+    .day-card .card-header.bg-primary {
+        background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%) !important;
+        color: white;
+    }
+    .day-card .card-body {
+        padding: 0;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .page-title {
+        color: var(--color-purple);
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .filter-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .filter-card .card-body {
+        padding: 1.25rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #718096;
+    }
+    .empty-state .empty-icon {
+        font-size: 4rem;
+        color: var(--color-gray);
+        margin-bottom: 1rem;
+        opacity: 0.6;
+    }
+    .empty-state .empty-text {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .custom-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        max-width: 400px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    .custom-notification.warning {
+        background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+        border-left: 4px solid #d4a017;
+        color: #333;
+    }
+    .custom-notification.info {
+        background: linear-gradient(135deg, #e6f7ff 0%, #d1ecf1 100%);
+        border-left: 4px solid var(--color-blue);
+        color: #333;
+    }
+
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .stat-card .stat-value {
+            font-size: 1.75rem;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h2 class="page-title">
+        <i class="bi bi-calendar-week"></i>
+        Расписание на неделю
+    </h2>
+    <div class="d-flex gap-2 flex-column align-items-end">
+        
+        <a href="{% url 'schedule_bulk_add' %}" class="btn btn-outline-primary">
+            <i class="bi bi-calendar-week"></i> 
+            <span class="d-none d-sm-inline">Добавление и редактирование тестирований</span>
+        </a>
+        
+        <a href="{% url 'test_coordinator_dash' %}" class="btn btn-secondary btn-sm">
+            <i class="bi bi-house me-1"></i> 
+            <span class="d-none d-sm-inline">На главную</span>
+        </a>
+    </div>
+</div>
+
+    <div class="card filter-card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Сотрудник</label>
+                    <select name="employee" class="form-select">
+                        <option value="">Все сотрудники</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.id }}" {% if selected_employee == emp.id|stringformat:"s" %}selected{% endif %}>
+                            {{ emp.get_full_name|default:emp.username }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Статус</label>
+                    <select name="status" class="form-select">
+                        <option value="all" {% if selected_status == 'all' %}selected{% endif %}>Все</option>
+                        <option value="scheduled" {% if selected_status == 'scheduled' %}selected{% endif %}>Запланировано</option>
+                        <option value="overdue" {% if selected_status == 'overdue' %}selected{% endif %}>Просрочено</option>
+                        <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Завершено</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="bi bi-funnel me-1"></i> Фильтр
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card total">
+                <div class="card-body">
+                    <div class="stat-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                    <div class="stat-value">{{ stats.total|default:0 }}</div>
+                    <div class="stat-label">Всего тестирований</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card overdue">
+                <div class="card-body">
+                    <div class="stat-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-value">{{ stats.overdue|default:0 }}</div>
+                    <div class="stat-label">Просрочено</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card completed">
+                <div class="card-body">
+                    <div class="stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="stat-value">{{ stats.completed|default:0 }}</div>
+                    <div class="stat-label">Завершено</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card scheduled">
+                <div class="card-body">
+                    <div class="stat-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="stat-value">{{ stats.scheduled|default:0 }}</div>
+                    <div class="stat-label">Ожидает</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for date, day_schedules in schedules_by_day.items %}
+    <div class="day-card">
+        <div class="card-header {% if date == today %}bg-primary text-white{% endif %}">
+            <strong>
+                <i class="bi bi-calendar3 me-2"></i>
+                {{ date|date:"l, d.m.Y" }}
+                {% if date == today %}
+                <span class="badge bg-light text-dark ms-2">Сегодня</span>
+                {% endif %}
+            </strong>
+            <span class="badge bg-light text-dark">
+                <i class="bi bi-list-ul me-1"></i>{{ day_schedules.count }} тестирований
+            </span>
+        </div>
+        <div class="card-body p-0">
+            
+            <div class="table-container no-scroll">
+                <table class="table schedule-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Сотрудник</th>
+                            <th>Тест</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in day_schedules %}
+                        <tr class="{% if schedule.is_overdue %}table-warning{% endif %}">
+                            <td>
+                                <i class="bi bi-clock me-1 text-muted"></i>
+                                {{ schedule.scheduled_start|date:"H:i" }}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-circle" 
+                                         style="width: 26px; height: 26px; border-radius: 50%; 
+                                                background: linear-gradient(135deg, var(--color-purple) 0%, #5a3fd6 100%);
+                                                color: white; display: flex; align-items: center; justify-content: center;
+                                                font-weight: 600; font-size: 0.7rem; flex-shrink: 0;">
+                                        {{ schedule.employee.get_full_name|default:schedule.employee.username|slice:":1"|upper }}
+                                    </div>
+                                    <span>{{ schedule.employee.get_full_name|default:schedule.employee.username }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-file-earmark-text me-1"></i>
+                                    {{ schedule.test.title|truncatewords:3 }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if schedule.status == 'overdue' %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-exclamation-triangle"></i> Просрочено
+                                    </span>
+                                {% elif schedule.status == 'completed' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Завершено
+                                    </span>
+                                {% elif schedule.status == 'in_progress' %}
+                                    <span class="badge bg-info">
+                                        <i class="bi bi-arrow-repeat"></i> В процессе
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-calendar-check"></i> Запланировано
+                                    </span>
+                                {% endif %}
+                            </td>
+                            
+                            <td>
+                                {% if schedule.status != 'completed' %}
+                                <form method="post" action="{% url 'schedule_delete' schedule.id %}" class="d-inline" onsubmit="return confirm('Удалить это тестирование?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить тестирование">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted" title="Завершённое тестирование нельзя удалить">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="bi bi-calendar-x"></i>
+        </div>
+        <p class="empty-text">Нет записей на эту неделю</p>
+        <a href="{% url 'schedule_add' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Добавить первое тестирование
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function() {
+    checkOverdueSchedules();
+    setInterval(checkOverdueSchedules, 60000);
+});
+
+function checkOverdueSchedules() {
+    fetch('{% url "check_overdue_ajax" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.overdue_count > 0) {
+            const statOverdue = document.getElementById('statOverdue');
+            if (statOverdue) {
+                const current = parseInt(statOverdue.textContent) || 0;
+                statOverdue.textContent = current + data.overdue_count;
+            }
+            
+            if (data.overdue_count > 0) {
+                showNotification(`⚠️ Найдено ${data.overdue_count} просроченных тестов`, 'warning');
+            }
+            
+            setTimeout(() => location.reload(), 2000);
+        }
+    })
+    .catch(error => console.error('Error checking overdue:', error));
+}
+
+function showNotification(message, type = 'info') {
+    const div = document.createElement('div');
+    div.className = `custom-notification ${type}`;
+    div.innerHTML = `
+        <div class="d-flex align-items-center gap-2 p-3">
+            <i class="bi ${type === 'warning' ? 'bi-exclamation-triangle' : 'bi-info-circle'} fs-5"></i>
+            <div class="flex-grow-1">${message}</div>
+            <button type="button" class="btn-close btn-close-sm" onclick="this.closest('.custom-notification').remove()"></button>
+        </div>
+    `;
+    document.body.appendChild(div);
+    
+    setTimeout(() => {
+        if (div.parentNode) {
+            div.style.opacity = '0';
+            div.style.transition = 'opacity 0.3s';
+            setTimeout(() => div.remove(), 300);
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

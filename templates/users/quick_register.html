@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Доступ к тестированию{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-header text-white text-center py-3" style="background-color: rgba(118, 83, 242, 0.8);">
+                    <h4 class="mb-0">📝 Подтверждение личности</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if user_exists %}
+                    <div class="alert alert-info border-0">
+                        <i class="bi bi-check-circle me-2"></i> 
+                        Вы уже зарегистрированы в системе. Нажмите кнопку, чтобы перейти к тесту.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success border-0">
+                        <i class="bi bi-shield-check me-2"></i> 
+                        Приглашение подтверждено. Укажите ваши данные для начала тестирования.
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">ФИО полностью</label>
+                            <input type="text" class="form-control form-control-lg" name="first_name" 
+                                   value="{{ user.first_name|default:'' }}" placeholder="Иванов Иван Иванович" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-muted">Email (логин)</label>
+                            <div class="form-control-lg bg-light text-muted border-0 px-3 py-2">
+                                {{ email }}
+                            </div>
+                            <small class="text-muted">Изменение email невозможно. Все результаты привязаны к этой почте.</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-lg text-white" style="background-color: rgba(118, 83, 242, 0.8);">
+                                {% if user_exists %}🚀 Перейти к тесту{% else %}✅ Подтвердить и начать{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

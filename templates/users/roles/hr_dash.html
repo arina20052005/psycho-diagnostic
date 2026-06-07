@@ -1,0 +1,463 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель HR-специалиста{% endblock %}
+
+{% block content %}
+<style>
+
+    :root {
+        --color-yellow: #FFE569;
+        --color-green: #4BD17D;
+        --color-red: #FF2E4E;
+        --color-blue: #6DACFF;
+        --color-purple: #7653F2;
+        --color-gray: #B4BBCF;
+    }
+
+    .text-primary { color: var(--color-purple) !important; }
+    .text-success { color: var(--color-green) !important; }
+    .text-warning { color: #d4a017 !important; }
+    .text-info { color: var(--color-blue) !important; }
+    .text-danger { color: var(--color-red) !important; }
+    .text-secondary { color: var(--color-gray) !important; }
+    
+    .bg-primary { background-color: var(--color-purple) !important; }
+    .bg-success { background-color: var(--color-green) !important; }
+    .bg-warning { background-color: var(--color-yellow) !important; }
+    .bg-info { background-color: var(--color-blue) !important; }
+    .bg-danger { background-color: var(--color-red) !important; }
+    .bg-secondary { background-color: var(--color-gray) !important; }
+
+    .btn-primary {
+        background-color: var(--color-purple);
+        border-color: var(--color-purple);
+        color: white;
+    }
+    .btn-primary:hover {
+        background-color: #5a3fd6;
+        border-color: #5a3fd6;
+        color: white;
+    }
+    
+    .btn-outline-primary {
+        color: var(--color-purple);
+        border-color: var(--color-purple);
+    }
+    .btn-outline-primary:hover {
+        background-color: var(--color-purple);
+        color: white;
+    }
+    
+    .btn-secondary {
+        background-color: var(--color-gray);
+        border-color: var(--color-gray);
+        color: white;
+    }
+    .btn-secondary:hover {
+        background-color: #9aa3ba;
+        border-color: #9aa3ba;
+    }
+    
+    .btn-info {
+        background-color: var(--color-blue);
+        border-color: var(--color-blue);
+        color: white;
+    }
+    .btn-info:hover {
+        background-color: #5a9fd6;
+        border-color: #5a9fd6;
+    }
+
+    .badge {
+        font-weight: 500;
+        padding: 0.4em 0.7em;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .badge.bg-danger { background-color: var(--color-red) !important; }
+    .badge.bg-success { background-color: var(--color-green) !important; }
+    .badge.bg-info { background-color: var(--color-blue) !important; }
+    .badge.bg-secondary { background-color: var(--color-gray) !important; }
+    .badge.bg-warning { background-color: var(--color-yellow) !important; color: #333 !important; }
+
+    .card {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .card-header {
+        border-radius: 8px 8px 0 0 !important;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.25rem;
+        font-weight: 600;
+        background-color: var(--color-purple);  
+        color: white;
+    }
+    .card-body {
+        padding: 1.25rem;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--color-purple);
+        box-shadow: 0 0 0 0.2rem rgba(118, 83, 242, 0.15);
+        outline: none;
+    }
+    .form-label {
+        font-weight: 500;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+    }
+    .form-text {
+        color: #718096;
+        font-size: 0.85rem;
+    }
+
+    .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+    
+    .results-table thead th {
+        background-color: var(--color-purple);  
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 0.75rem;
+        text-align: left;
+        border: none;
+        font-size: 0.85rem;
+    }
+    
+    .results-table tbody tr {
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    .results-table tbody tr:hover {
+        background-color: #f8f9ff;
+    }
+    
+    .results-table td {
+        padding: 0.75rem 0.75rem;
+        vertical-align: middle;
+    }
+
+    .results-table th:nth-child(1),
+    .results-table td:nth-child(1) { width: 130px; }
+    
+    .results-table th:nth-child(2),
+    .results-table td:nth-child(2) { width: 25%; }
+    
+    .results-table th:nth-child(3),
+    .results-table td:nth-child(3) { width: 20%; }
+    
+    .results-table th:nth-child(4),
+    .results-table td:nth-child(4) { width: 25%; }
+    
+    .results-table th:nth-child(5),
+    .results-table td:nth-child(5) { width: 70px; text-align: center; }
+    
+    .results-table th:nth-child(6),
+    .results-table td:nth-child(6) { width: 140px; text-align: center; }
+    
+    .results-table th:nth-child(7),
+    .results-table td:nth-child(7) { width: 90px; text-align: center; }
+
+    .applicant-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background-color: var(--color-purple);  
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.75rem;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .modal-content {
+        border: none;
+        border-radius: 8px;
+    }
+    .modal-header {
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.25rem;
+        background-color: var(--color-purple);  
+        color: white;
+        border-radius: 8px 8px 0 0;
+    }
+    .modal-title {
+        font-weight: 600;
+    }
+    .modal-body {
+        padding: 1.25rem;
+    }
+    .modal-footer {
+        border-top: 1px solid #e2e8f0;
+        padding: 1rem 1.25rem;
+        gap: 0.5rem;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .page-title {
+        color: var(--color-purple);
+        font-weight: 700;
+        margin: 0;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .search-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+    .search-card .card-body {
+        padding: 1rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        color: #718096;
+    }
+    .empty-state .empty-icon {
+        font-size: 3rem;
+        color: var(--color-gray);
+        margin-bottom: 1rem;
+        opacity: 0.6;
+    }
+
+    @media (max-width: 992px) {
+        .results-table {
+            font-size: 0.85rem;
+        }
+        .results-table td {
+            padding: 0.6rem 0.5rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .results-table {
+            font-size: 0.8rem;
+        }
+        .results-table td {
+            padding: 0.5rem 0.4rem;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    
+    <div class="page-header">
+        <h2 class="page-title">
+            <i class="bi bi-people"></i>
+            Панель HR-специалиста
+        </h2>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#inviteModal">
+            <i class="bi bi-envelope"></i> <span class="d-none d-sm-inline">Быстрое приглашение</span>
+        </button>
+    </div>
+
+    <div class="search-card mb-4">
+        <div class="card-body">
+            <form method="get" action="" class="d-flex gap-2">
+                <div class="flex-grow-1">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" name="search" 
+                               placeholder="Поиск по ФИО или email..." 
+                               value="{{ search }}">
+                    </div>
+                </div>
+                <button class="btn btn-secondary" type="submit">
+                    <i class="bi bi-funnel me-1"></i> Найти
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Результаты тестирований</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table results-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Соискатель</th>
+                            <th>Email</th>
+                            <th>Тест</th>
+                            <th>Балл</th>
+                            <th>Решение</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td>
+                                <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                {{ r.calculated_at|date:"d.m.Y H:i" }}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="applicant-avatar">
+                                        {{ r.session.user.get_full_name|default:r.session.user.username|slice:":1"|upper }}
+                                    </div>
+                                    <span>{{ r.session.user.get_full_name|default:r.session.user.username }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="text-muted">{{ r.session.user.email|truncatechars:25 }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-file-earmark-text me-1"></i>
+                                    {{ r.session.test.title|truncatewords:3 }}
+                                </span>
+                            </td>
+                            <td class="text-center fw-bold" style="color: var(--color-purple);">
+                                {{ r.total_score }}
+                            </td>
+                            <td class="text-center">
+                                {% if r.session.test.test_type == 'scale' %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-bar-chart"></i> Детали
+                                    </span>
+                                {% else %}
+                                    {% if r.decision == 'allowed' %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Пройден
+                                        </span>
+                                    {% elif r.decision == 'warning' %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-exclamation-triangle"></i> Предупреждение
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-x-circle"></i> Не пройден
+                                        </span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'view_applicant_details' r.session.user.id %}" 
+                                   class="btn btn-sm btn-info" 
+                                   title="Просмотреть детальные ответы">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="empty-icon">
+                                        <i class="bi bi-clipboard-x"></i>
+                                    </div>
+                                    <p class="mb-0">Результаты не найдены</p>
+                                    {% if search %}
+                                    <small class="text-muted">Попробуйте изменить поисковый запрос</small>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="inviteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" action="{% url 'create_invitation' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-envelope me-2"></i>Пригласить соискателя
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-4">
+                        <i class="bi bi-info-circle me-1"></i>
+                        На указанный email будет отправлена ссылка для регистрации и прохождения теста
+                    </p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email соискателя</label>
+                        <input type="email" class="form-control" name="email" required 
+                               placeholder="candidate@example.com">
+                        <div class="form-text">На этот адрес будет отправлена ссылка</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Тест для прохождения</label>
+                        <select class="form-select" name="test_id" required>
+                            <option value="">Выберите тест...</option>
+                            {% for t in tests %}
+                                <option value="{{ t.id }}">{{ t.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Название вакансии</label>
+                        <input type="text" class="form-control" name="vacancy" required 
+                               placeholder="Например: Оператор АЭС">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Срок действия ссылки</label>
+                        <select class="form-select" name="expiry_days" required>
+                            <option value="1">1 день</option>
+                            <option value="3">3 дня</option>
+                            <option value="7" selected>7 дней</option>
+                            <option value="14">14 дней</option>
+                            <option value="30">30 дней</option>
+                        </select>
+                        <div class="form-text">Ссылка будет действительна в течение выбранного периода</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>Отмена
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send me-1"></i>Отправить приглашение
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

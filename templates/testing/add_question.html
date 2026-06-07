@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Добавить вопрос{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: rgba(118, 83, 242, 0.8);">
+                    <h4 class="mb-0">➕ Добавить вопрос к тесту "{{ test.title }}"</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'add_question' test.id %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">Тип вопроса</label>
+                            <select class="form-select" name="question_type" id="questionType" required>
+                                <option value="single">Один вариант ответа</option>
+                                <option value="multiple">Несколько вариантов ответа</option>
+                                <option value="reaction">Тест на реакцию</option> 
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="categoryBlock">
+                            <label class="form-label">Категория вопроса</label>
+                            <select class="form-select" name="category" id="categorySelect" required>
+                                <option value="psychology">🧠 Психологический тест</option>
+                                <option value="decision" selected>🤔 Ситуационный (решения)</option>
+                                <option value="reaction">⚡ Тест на реакцию</option>
+                            </select>
+                            <small class="text-muted">Определяет, какой весовой коэффициент будет применен.</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Текст вопроса</label>
+                            <textarea class="form-control" name="text" rows="3" required placeholder="Введите текст вопроса..."></textarea>
+                        </div>
+
+                        <div id="answersSection">
+                            <h5>Варианты ответов:</h5>
+                            <div id="answersContainer"></div>
+                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addAnswer()">
+                                + Добавить вариант
+                            </button>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-between">
+                            <button type="submit" class="btn" style="background-color: rgba(118, 83, 242, 0.8); color: white;">
+                                ✓ Сохранить
+                            </button>
+                            <a href="{% url 'manage_test_questions' test.id %}" class="btn btn-outline-secondary">
+                                Отмена
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let answerCount = 0;
+
+function addAnswer() {
+    answerCount++;
+    const container = document.getElementById('answersContainer');
+    const html = `
+        <div class="card mb-2 answer-item">
+            <div class="card-body">
+                <div class="mb-2">
+                    <input type="text" class="form-control" name="answer_text[]" placeholder="Текст ответа" required>
+                </div>
+                <div class="mb-2">
+                    <input type="number" class="form-control" name="answer_score[]" placeholder="Балл за ответ" value="0">
+                </div>
+                
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="answer_correct[]" value="${answerCount - 1}" id="correct${answerCount - 1}">
+                    <label class="form-check-label" for="correct${answerCount - 1}">
+                        Правильный ответ (для формулы штрафа)
+                    </label>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger mt-2" onclick="this.closest('.answer-item').remove()">
+                    Удалить
+                </button>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+}
+
+document.getElementById('questionType').addEventListener('change', function() {
+    const answersSection = document.getElementById('answersSection');
+    const categoryBlock = document.getElementById('categoryBlock');
+    const categorySelect = document.getElementById('categorySelect');
+
+    if (this.value === 'reaction') {
+        
+        answersSection.style.display = 'none';       
+        categoryBlock.style.display = 'none';        
+        categorySelect.value = 'reaction';           
+    } else {
+        
+        answersSection.style.display = 'block';      
+        categoryBlock.style.display = 'block';       
+    }
+});
+</script>
+{% endblock %}

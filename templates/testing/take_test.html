@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ test.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header text-white" style="background-color: rgba(118, 83, 242, 0.8);">
+                    <h4 class="mb-0">{{ test.title }}</h4>
+                </div>
+                <div class="card-body">
+                    
+                    <form id="testForm" method="post" action="{% url 'submit_test' session_id %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="violation_detected" id="violation_field" value="false">
+                        
+                        <input type="hidden" name="answers" id="answersData">
+                        <input type="hidden" name="reaction_times" id="reactionTimes">
+
+                        {% for item in questions_with_answers %}
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5>Вопрос {{ forloop.counter }}: {{ item.question.text }}</h5>
+                                <span class="badge bg-secondary">{{ item.question.get_category_display }}</span>
+                            </div>
+                            <div class="card-body">
+                                {% if item.question.question_type == 'reaction' %}
+                                    <div class="text-center py-5">
+                                        <h2 id="reaction-display-{{ item.question.id }}" class="display-4 text-muted">0 мс</h2>
+                                        <input type="hidden" name="reaction_time_{{ item.question.id }}" id="reaction-input-{{ item.question.id }}" value="0">
+                                        <button type="button" class="btn btn-lg btn-danger px-5 py-3" id="reaction-btn-{{ item.question.id }}" onclick="startReactionTest({{ item.question.id }})">
+                                            🚀 Старт
+                                        </button>
+                                    </div>
+                                {% else %}
+                                    <div class="list-group">
+                                        {% for answer in item.shuffled_answers %}
+                                            <label class="list-group-item list-group-item-action d-flex align-items-center py-3">
+                                                <div class="me-3">
+                                                    {% if item.question.question_type == 'multiple' %}
+                                                        <input class="form-check-input me-2" type="checkbox" name="question_{{ item.question.id }}" value="{{ answer.id }}">
+                                                    {% else %}
+                                                        <input class="form-check-input me-2" type="radio" name="question_{{ item.question.id }}" value="{{ answer.id }}">
+                                                    {% endif %}
+                                                </div>
+                                                <span class="fs-5">{{ answer.text }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-lg" style="background-color: rgba(75, 209, 125, 0.8); color: white;">
+                                ✅ Завершить тест
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+let isSubmitting = false;
+
+function triggerViolation(reason) {
+    
+    if (isSubmitting || document.getElementById('violation_field').value === 'true') return;
+
+    alert(`❌ НАРУШЕНИЕ: ${reason}.\n\nТест принудительно завершается. Ваш балл: 0.`);
+
+    document.getElementById('violation_field').value = 'true';
+    isSubmitting = true; 
+
+    document.getElementById('testForm').submit();
+}
+
+document.addEventListener('visibilitychange', function() {
+    if (isSubmitting) return; 
+    if (document.hidden) {
+        triggerViolation('Переключение вкладки или сворачивание браузера');
+    }
+});
+
+window.addEventListener('blur', function() {
+    if (isSubmitting) return;
+    
+    setTimeout(function() {
+        if (!isSubmitting && document.hasFocus() === false) {
+            triggerViolation('Потеря фокуса окна (переключение на другое приложение или окно)');
+        }
+    }, 100);
+});
+
+let resizeTimeout;
+window.addEventListener('resize', function() {
+    if (isSubmitting) return;
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(function() {
+        if (window.innerWidth < window.screen.width * 0.9) {
+            console.log('⚠️ Подозрение на split-screen: размер окна изменился');
+        }
+    }, 500);
+});
+
+document.addEventListener('keydown', function(e) {
+    if (isSubmitting) return;
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) ||
+        (e.ctrlKey && (e.key === 'c' || e.key === 'C' || e.key === 'v' || e.key === 'V'))) {
+        triggerViolation('Попытка использования запрещенных горячих клавиш');
+    }
+});
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('copy', e => { 
+    e.preventDefault(); 
+    if(!isSubmitting) triggerViolation('Попытка копирования текста'); 
+});
+document.addEventListener('cut', e => { 
+    e.preventDefault(); 
+    if(!isSubmitting) triggerViolation('Попытка вырезания текста'); 
+});
+document.addEventListener('paste', e => { 
+    e.preventDefault(); 
+    if(!isSubmitting) triggerViolation('Попытка вставки текста'); 
+});
+
+document.getElementById('testForm').addEventListener('submit', function(e) {
+    
+    if (document.getElementById('violation_field').value === 'true') return;
+
+    e.preventDefault();
+    isSubmitting = true; 
+
+    const answers = {};
+    const reactionTimes = {};
+
+    document.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').forEach(input => {
+        const questionId = input.name.replace('question_', '');
+        if (input.type === 'checkbox') {
+            if (!answers[questionId]) answers[questionId] = [];
+            answers[questionId].push(input.value);
+        } else {
+            answers[questionId] = input.value;
+        }
+    });
+
+    document.querySelectorAll('[id^="reaction-input-"]').forEach(input => {
+        const questionId = input.id.replace('reaction-input-', '');
+        reactionTimes[questionId] = parseInt(input.value) || 0;
+    });
+
+    document.getElementById('answersData').value = JSON.stringify(answers);
+    document.getElementById('reactionTimes').value = JSON.stringify(reactionTimes);
+
+    this.submit();
+});
+
+function startReactionTest(qId) {
+    const btn = document.getElementById(`reaction-btn-${qId}`);
+    const display = document.getElementById(`reaction-display-${qId}`);
+    const input = document.getElementById(`reaction-input-${qId}`);
+    
+    btn.disabled = true;
+    btn.textContent = '⏳ Ждите зеленый...';
+    btn.classList.remove('btn-danger');
+    btn.classList.add('btn-warning');
+    display.textContent = 'Готовьтесь...';
+    display.classList.remove('text-muted');
+    display.classList.add('text-warning');
+
+    const delay = Math.floor(Math.random() * 3000) + 2000;
+
+    setTimeout(() => {
+        btn.textContent = '🔥 ЖМИ СЕЙЧАС!';
+        btn.classList.remove('btn-warning');
+        btn.classList.add('btn-success');
+        btn.disabled = false;
+        display.textContent = 'НАЖМИТЕ!';
+        display.classList.remove('text-warning');
+        display.classList.add('text-success');
+        
+        const startTime = Date.now();
+        
+        btn.onclick = function() {
+            const reactionTime = Date.now() - startTime;
+            
+            if (reactionTime < 100) {
+                display.textContent = '⚠️ ФАЛЬСТАРТ! Нажмите СТАРТ еще раз';
+                display.classList.remove('text-success');
+                display.classList.add('text-danger');
+                input.value = '';
+                btn.textContent = '🔴 Фальстарт. Попробуйте снова';
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-danger');
+                btn.disabled = false;
+                
+                btn.onclick = function() { startReactionTest(qId); };
+            } else {
+                display.textContent = reactionTime + ' мс';
+                display.classList.remove('text-success');
+                display.classList.add('text-primary');
+                input.value = reactionTime;
+                btn.textContent = '✓ Готово';
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-secondary');
+                btn.disabled = true;
+            }
+        };
+    }, delay);
+}
+</script>
+{% endblock %}
